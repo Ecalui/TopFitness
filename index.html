@@ -291,6 +291,20 @@ dialog.acd{max-height:90dvh;overflow:auto}
 .mth{flex:none;width:72px;height:72px;border-radius:14px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--line);cursor:pointer}
 .mth.s{width:48px;height:48px;border-radius:10px}
 .mth video,.mth img{width:100%;height:100%;object-fit:cover;display:block}
+.gx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(min-width:640px){.gx{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gx button{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:104px;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:18px;font:inherit;cursor:pointer;box-shadow:var(--sh)}
+.gx button:hover{border-color:var(--ac)}
+.gx button:active{transform:scale(.98)}
+.gx b{font-size:19px}
+.gx .n{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu);font-size:14px}
+.gx .n i{font-size:20px;color:var(--ac)}
+.xh{justify-content:flex-start;margin-bottom:14px}
+.xd summary{cursor:pointer;list-style:none}
+.xd summary::-webkit-details-marker{display:none}
+#nv{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);background:#0d2038;color:#fff;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap}
+#nv .btn{min-height:40px;padding:8px 16px}
+#nv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);padding:8px 12px}
 dialog.mz{border:0;border-radius:18px;padding:12px;width:min(92vw,520px);background:var(--card);color:inherit}
 dialog.mz::backdrop{background:rgba(0,0,0,.6)}
 dialog.mz video,dialog.mz img{width:100%;max-height:70vh;border-radius:12px;display:block;object-fit:contain}
@@ -375,7 +389,21 @@ function renderInstalar() {
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); DEF = e; renderInstalar(); });
 window.addEventListener('appinstalled', () => { DEF = null; renderInstalar(); });
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // aviso de nova versão: nunca recarrega sozinho (podia interromper um formulário); a pessoa escolhe quando
+  const tinha = !!navigator.serviceWorker.controller;
+  const aviso = () => {
+    if (document.getElementById('nv')) return;
+    const d = document.createElement('div'); d.id = 'nv'; d.className = 'no-print'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>Nova versão disponível</span><button type="button" class="btn" id="nva">Atualizar</button><button type="button" class="btn ghost" id="nvx" aria-label="Fechar aviso">×</button>';
+    document.body.append(d);
+    document.getElementById('nva').onclick = () => location.reload();
+    document.getElementById('nvx').onclick = () => d.remove();
+  };
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.tipo === 'nova-versao') aviso(); });
+  if (tinha) navigator.serviceWorker.addEventListener('controllerchange', aviso);
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 
 function loginView(msg = '', prefill = '') {
   document.body.classList.remove('has-nav');
@@ -450,8 +478,8 @@ function shell() {
   $id('th').onclick = () => { T = T === 'dark' ? 'light' : 'dark'; tema(T); try { localStorage.setItem('theme', T); } catch {} shell(); };
   $id('out').onclick = async () => { S = {}; await db.auth.signOut(); loginView(); };
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    S.ficha = null; S.recibo = null; S.novo = false; B = null; S.mode = b.dataset.m; try { localStorage.setItem('mode', S.mode); } catch {} shell(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.ficha = null; S.recibo = null; S.novo = false; B = null; S.sec[S.mode] = b.dataset.s; shell(); });
+    S.eg = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.mode = b.dataset.m; try { localStorage.setItem('mode', S.mode); } catch {} shell(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.eg = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.sec[S.mode] = b.dataset.s; shell(); });
   VIEWS[S.mode][cur]($id('view'));
 }
 
@@ -731,23 +759,44 @@ function ligaMedia(el) {
 async function exercicios(el) {
   const { data, error } = await db.from('exercises').select('*').order('muscle_group').order('name');
   if (error) return el.innerHTML = fail(error);
-  const g = S.eg || 'Todos', have = new Set(data.map(x => x.name.toLowerCase()));
-  const faltam = SEED.filter(x => !have.has(x.name.toLowerCase()));
-  const rows = data.filter(x => g === 'Todos' || x.muscle_group === g);
-  el.innerHTML = `<nav class="modes">${['Todos', ...GRUPOS].map(x => `<button data-g="${x}" aria-pressed="${x === g}">${x}</button>`).join('')}</nav>
+  const have = new Set(data.map(x => x.name.toLowerCase())), faltam = SEED.filter(x => !have.has(x.name.toLowerCase()));
+  // grupos fixos + qualquer grupo antigo que exista na BD e não esteja na lista (para nunca ficar inacessível)
+  const grupos = [...GRUPOS, ...new Set(data.map(x => x.muscle_group).filter(x => x && !GRUPOS.includes(x)))];
+  const g = grupos.includes(S.eg) ? S.eg : null;
+  const plural = n => `${n} exercício${n === 1 ? '' : 's'}`;
+  const abre = k => { S.eg = k; exercicios(el); window.scrollTo(0, 0); };
+  const seed = faltam.length ? `<button class="btn ghost" id="xs" type="button" style="width:100%;margin-top:10px">Carregar lista inicial (${faltam.length} exercícios)</button>` : '';
+
+  if (!g) {
+    // ecrã 1: um botão por grupo muscular
+    el.onchange = null;
+    el.innerHTML = `<p class="err" id="xm"></p>
+      ${data.length ? '' : '<p class="mu">Ainda não há exercícios. Carrega a lista inicial ou abre um grupo e cria o primeiro.</p>'}
+      <div class="gx">${grupos.map(k => { const n = data.filter(x => x.muscle_group === k).length;
+        return `<button type="button" data-g="${esc(k)}" aria-label="${esc(k)}, ${plural(n)}"><b>${esc(k)}</b><span class="n"><span>${plural(n)}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></span></button>`; }).join('')}</div>
+      ${seed}`;
+    el.querySelector('.gx').onclick = ev => { const b = ev.target.closest('[data-g]'); if (b) abre(b.dataset.g); };
+    if ($id('xs')) $id('xs').onclick = async () => { $id('xs').disabled = true; const r = await db.from('exercises').insert(faltam); if (r.error) { $id('xm').textContent = r.error.message; $id('xs').disabled = false; } else exercicios(el); };
+    return;
+  }
+
+  // ecrã 2: tudo do grupo escolhido (lista, demonstrações, novo exercício)
+  const rows = data.filter(x => x.muscle_group === g);
+  el.innerHTML = `<div class="row xh"><button type="button" class="btn ghost" id="xb"><i class="ti ti-arrow-left" aria-hidden="true"></i> Grupos</button>
+      <div style="flex:1;min-width:0"><h3 style="margin:0">${esc(g)}</h3><span class="mu">${plural(rows.length)}</span></div></div>
     <p class="err" id="xm"></p>
-    <div class="list">${rows.length ? rows.map(x => `<div class="card row" style="gap:12px;align-items:center">${mediaThumb(x)}<div style="flex:1;min-width:0"><strong>${esc(x.name)}</strong><br><span class="mu">${esc(x.muscle_group)}${x.equipment ? ' · ' + esc(x.equipment) : ''}</span></div>
-      <label class="btn ghost up"><i class="ti ti-upload" aria-hidden="true"></i> ${mediaOk(x) ? 'Trocar' : 'Demonstração'}<input type="file" hidden accept="${Object.keys(MIMES)}" data-up="${x.id}"></label></div>`).join('') : '<p class="mu">Nenhum exercício neste grupo.</p>'}</div>
-    <form id="xf" class="card"><h3>Novo exercício</h3>
-      <label>Nome<input name="name" required></label>
-      <label>Grupo muscular<select name="g">${GRUPOS.map(x => `<option>${x}</option>`).join('')}</select></label>
-      <label>Equipamento<select name="eq">${EQUIP.map(x => `<option>${x}</option>`).join('')}</select></label>
-      <label>Link de vídeo completo (opcional)<input name="v" type="url" placeholder="https://"></label>
-      <p class="err" id="xe"></p><button class="btn">Guardar exercício</button></form>
-    ${faltam.length ? `<button class="btn ghost" id="xs" type="button" style="width:100%;margin-top:10px">Carregar lista inicial (${faltam.length} exercícios)</button>` : ''}`;
-  el.querySelector('.modes').onclick = ev => { const b = ev.target.closest('[data-g]'); if (b) { S.eg = b.dataset.g; exercicios(el); } };
+    <div class="list">${rows.length ? rows.map(x => `<div class="card row" style="gap:12px;align-items:center">${mediaThumb(x)}<div style="flex:1;min-width:0"><strong>${esc(x.name)}</strong>${x.equipment ? `<br><span class="mu">${esc(x.equipment)}</span>` : ''}</div>
+      <label class="btn ghost up"><i class="ti ti-upload" aria-hidden="true"></i> ${mediaOk(x) ? 'Trocar' : 'Demonstração'}<input type="file" hidden accept="${Object.keys(MIMES)}" data-up="${x.id}"></label></div>`).join('') : '<p class="mu">Nenhum exercício neste grupo. Cria o primeiro abaixo.</p>'}</div>
+    <details class="card xd"${rows.length ? '' : ' open'}><summary><strong><i class="ti ti-plus" aria-hidden="true"></i> Novo exercício em ${esc(g)}</strong></summary>
+      <form id="xf" style="margin-top:12px">
+        <label>Nome<input name="name" required></label>
+        <label>Grupo muscular<select name="g">${grupos.map(x => `<option${x === g ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+        <label>Equipamento<select name="eq">${EQUIP.map(x => `<option>${x}</option>`).join('')}</select></label>
+        <label>Link de vídeo completo (opcional)<input name="v" type="url" placeholder="https://"></label>
+        <p class="err" id="xe"></p><button class="btn">Guardar exercício</button></form></details>`;
+  $id('xb').onclick = () => abre(null);
+  $id('xb').focus({ preventScroll: true });
   ligaMedia(el);
-  if ($id('xs')) $id('xs').onclick = async () => { $id('xs').disabled = true; const r = await db.from('exercises').insert(faltam); if (r.error) { $id('xm').textContent = r.error.message; $id('xs').disabled = false; } else exercicios(el); };
   el.onchange = async ev => {
     const f = ev.target.files?.[0], id = ev.target.dataset?.up; if (!f || !id) return;
     const ext = MIMES[f.type], msg = t => { $id('xm').textContent = t; ev.target.value = ''; };
@@ -763,7 +812,7 @@ async function exercicios(el) {
   $id('xf').onsubmit = async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     const { error } = await db.from('exercises').insert({ name: d.name.trim(), muscle_group: d.g, equipment: d.eq, video_url: d.v || null });
-    error ? $id('xe').textContent = error.message : exercicios(el);
+    if (error) $id('xe').textContent = error.message; else { S.eg = d.g; exercicios(el); }
   };
 }
 
