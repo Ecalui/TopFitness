@@ -839,12 +839,12 @@ async function novoPlano(el) {
   if (!mgr) al = al.eq('pt_id', S.uid);
   const [a, x] = await Promise.all([al, db.from('exercises').select('*').order('name')]);
   if (a.error || x.error) return el.innerHTML = fail(a.error || x.error);
-  B = B || { mid: '', name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: GRUPOS[0] };
+  B = B || { mid: '', name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: null };
   bld(el, { alunos: a.data, exs: x.data });
 }
 
 function bld(el, { alunos, exs }) {
-  const d = B.days[B.cur], gs = [...GRUPOS, ...new Set(exs.map(e => e.muscle_group).filter(g => g && !GRUPOS.includes(g)))], rows = exs.filter(e => e.muscle_group === B.grp);
+  const d = B.days[B.cur], gs = [...GRUPOS, ...new Set(exs.map(e => e.muscle_group).filter(g => g && !GRUPOS.includes(g)))], rows = B.grp ? exs.filter(e => e.muscle_group === B.grp) : [];
   el.innerHTML = `<form class="card" id="bf"><h3>${B.self ? 'O meu plano' : 'Novo plano de treino'}</h3>
       ${B.self ? '' : `<label>Aluno<select id="ba"><option value="">Escolher…</option>${alunos.map(m => `<option value="${m.member_id}"${m.member_id === B.mid ? ' selected' : ''}>${esc(m.full_name)}</option>`).join('')}</select></label>`}
       <label>Nome do plano<input id="bn" value="${esc(B.name)}" placeholder="Ex.: Hipertrofia ABC"></label>
@@ -858,7 +858,7 @@ function bld(el, { alunos, exs }) {
       <button type="button" class="btn ghost" id="bc" style="margin-top:8px">Cancelar</button></form>
     <h3>Biblioteca</h3><nav class="modes wrap" aria-label="Grupo muscular">${gs.map(g => `<button type="button" data-g="${esc(g)}" aria-pressed="${g === B.grp}">${esc(g)}</button>`).join('')}</nav>
     <div class="list">${rows.map(e => `<div class="card row" style="gap:10px;align-items:center">${mediaThumb(e, 1)}<div style="flex:1;min-width:0"><strong>${esc(e.name)}</strong><br><span class="mu">${esc(e.muscle_group)}</span></div>
-      <button class="btn" data-a="${e.id}" aria-label="Adicionar ${esc(e.name)}">+</button></div>`).join('') || (exs.length ? '<p class="mu">Sem exercícios neste grupo.</p>' : '<p class="mu">Biblioteca vazia. Cria exercícios no separador Exercícios.</p>')}</div>`;
+      <button class="btn" data-a="${e.id}" aria-label="Adicionar ${esc(e.name)}">+</button></div>`).join('') || (!exs.length ? '<p class="mu">Biblioteca vazia. Cria exercícios no separador Exercícios.</p>' : B.grp ? '<p class="mu">Sem exercícios neste grupo.</p>' : '<p class="mu">Escolhe um grupo muscular para ver os exercícios.</p>')}</div>`;
   ligaMedia(el);
   el.onclick = ev => {
     const t = ev.target.closest('button'); if (!t) return; const D = t.dataset;
@@ -866,7 +866,7 @@ function bld(el, { alunos, exs }) {
     if (D.d != null) B.cur = +D.d;
     else if (t.id === 'bad') { B.days.push({ label: String.fromCharCode(65 + B.days.length), items: [] }); B.cur = B.days.length - 1; }
     else if (D.w != null) d.wd = d.wd === +D.w ? null : +D.w;
-    else if (D.g) B.grp = D.g;
+    else if (D.g) B.grp = B.grp === D.g ? null : D.g;
     else if (D.a) d.items.push({ ex: exs.find(e => e.id === D.a), sets: 3, reps: 12 });
     else if (D.x != null) d.items.splice(+D.x, 1);
     else return;
@@ -988,7 +988,7 @@ async function ficha(el) {
     if (r.error) { $id('fne').textContent = r.error.message; ev.submitter.disabled = false; return; }
     S.msgF = 'Telefone atualizado para ' + r.data + '. O aluno entra com o telefone novo.'; ficha(el);
   };
-  if ($id('fp')) $id('fp').onclick = () => { S.mode = 'pt'; S.sec.pt = 'treinos'; S.novo = true; B = { mid: id, name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: GRUPOS[0] }; S.ficha = null; shell(); };
+  if ($id('fp')) $id('fp').onclick = () => { S.mode = 'pt'; S.sec.pt = 'treinos'; S.novo = true; B = { mid: id, name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: null }; S.ficha = null; shell(); };
   if ($id('fa')) $id('fa').onclick = () => { $id('af').hidden = !$id('af').hidden; };
   if ($id('sp')) $id('sp').onclick = async ev => { ev.currentTarget.disabled = true; const r = await db.rpc('set_self_plan', { p_member: id, p_on: !SP }); S.msgF = r.error ? 'Não foi possível: ' + r.error.message : (SP ? 'Autonomia retirada.' : 'Aluno autónomo: já pode montar o seu plano.'); ficha(el); };
   if ($id('gs')) $id('gs').onclick = async () => {
@@ -1423,7 +1423,7 @@ function celebra({ label, sem, meta, mes }) {
 async function meuPlano(el) {
   const [m, x] = await Promise.all([db.from('member_status').select('member_id').eq('profile_id', S.uid).maybeSingle(), db.from('exercises').select('*').order('name')]);
   if (m.error || x.error || !m.data) return el.innerHTML = fail(m.error || x.error || { message: 'Ainda não tens ficha de membro.' });
-  B = B || { self: true, mid: m.data.member_id, name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: GRUPOS[0] };
+  B = B || { self: true, mid: m.data.member_id, name: '', days: [{ label: 'A', items: [] }], cur: 0, grp: null };
   bld(el, { alunos: [], exs: x.data });
 }
 
