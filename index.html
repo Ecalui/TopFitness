@@ -344,6 +344,20 @@ dialog.acd{max-height:90dvh;overflow:auto}
 .ord ul{margin:8px 0;padding-left:20px}
 .pr .sr b{min-width:22px;text-align:center}
 /* loja: aspeto de loja online de suplementos (o branco da foto desaparece no fundo do cartão) */
+.oc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:14px}
+.oc.rdy{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.oh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.oh b{display:block;font-size:15px}
+.trk{display:flex;list-style:none;margin:0;padding:0}
+.trk li{flex:1;text-align:center;position:relative;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding-top:24px}
+.trk li::before{content:"";position:absolute;top:2px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--line);z-index:1}
+.trk li::after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line)}
+.trk li:first-child::after{display:none}
+.trk li.on{color:var(--tx);font-weight:700}.trk li.on::before,.trk li.on::after{background:var(--ac)}
+.ol{display:grid;gap:10px}.oi{display:flex;gap:12px;align-items:center}.oin{flex:1;min-width:0;font-weight:600}
+.oth{width:52px;height:52px;border-radius:10px;background:#e6edf5;display:grid;place-items:center;flex:none}
+.oth .pimg{width:84%;height:84%;padding:0;mix-blend-mode:multiply;object-fit:contain}
+.omsg{margin:0;color:var(--mu);font-size:14px}.omsg.ok{color:var(--okt);font-weight:700}
+@media(max-width:639px){#nav button{font-size:11px;padding:6px 2px}}
 .pimg.foto{object-fit:contain;padding:4px;mix-blend-mode:multiply}
 .lj-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px;background:linear-gradient(120deg,#0d2038 0%,#14385f 58%,#1f6fc2 100%);margin-bottom:12px}
 .lj-hero::after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,42,.6),transparent 68%);pointer-events:none}
@@ -533,7 +547,7 @@ async function boot() {
 const NAV = {
   gestao: [['dash', 'Painel', 'layout-dashboard'], ['planos', 'Planos', 'tags'], ['membros', 'Membros', 'users'], ['faturacao', 'Faturação', 'receipt'], ['loja', 'Loja', 'shopping-bag'], ['config', 'Ginásio', 'settings']],
   pt: [['alunos', 'Alunos', 'users'], ['exercicios', 'Exercícios', 'barbell'], ['treinos', 'Treinos', 'clipboard-list']],
-  membro: [['inicio', 'Início', 'home'], ['treino', 'Treino', 'barbell'], ['avaliacao', 'Progresso', 'chart-line'], ['pagamentos', 'Pagamentos', 'receipt'], ['ginasio', 'Ginásio', 'map-pin']]};
+  membro: [['inicio', 'Início', 'home'], ['treino', 'Treino', 'barbell'], ['avaliacao', 'Progresso', 'chart-line'], ['pagamentos', 'Pagamentos', 'receipt'], ['loja', 'Loja', 'shopping-bag'], ['ginasio', 'Ginásio', 'map-pin']]};
 
 function splash() {
   const d = document.createElement('div'); d.className = 'splash'; d.setAttribute('aria-hidden', 'true');
@@ -547,7 +561,7 @@ function shell() {
   document.body.classList.remove('is-login');
   if (!S.welcomed) { S.welcomed = true; splash(); }
   S.sec = S.sec || {};
-  const items = NAV[S.mode].filter(([k]) => !(k === 'ginasio' && S.info == null) && !(k === 'loja' && !S.roles.includes('owner')) && !(k === 'config' && (S.info == null || !(S.roles.includes('owner') || S.roles.includes('admin'))))), cur = S.sec[S.mode] || items[0][0];
+  const items = NAV[S.mode].filter(([k]) => !(k === 'ginasio' && S.info == null) && !(k === 'loja' && S.mode === 'gestao' && !S.roles.includes('owner')) && !(k === 'config' && (S.info == null || !(S.roles.includes('owner') || S.roles.includes('admin'))))), cur = S.sec[S.mode] || items[0][0];
   const sw = S.modes.length > 1
     ? `<nav class="modes seg no-print" aria-label="Modo">${S.modes.map(m => `<button data-m="${m}" aria-pressed="${m === S.mode}"><span class="lf">${MODES[m]}</span><span class="ls" aria-hidden="true">${MODES_S[m]}</span></button>`).join('')}</nav>` : '';
   const nav = items.length > 1
@@ -1217,8 +1231,7 @@ function horarioCard(sem, nota) {
 const linhasHorario = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?):\s+(.*)$/); return m ? [m[1], m[2]] : [x, '']; });
 
 async function ginasioM(el) {
-  if (S.lojaM) return lojaM(el);
-  const i = S.info || {}, [ins, lj] = await Promise.all([db.rpc('my_instructor'), db.from('products').select('id', { count: 'exact', head: true }).eq('active', true)]);
+  const i = S.info || {}, ins = await db.rpc('my_instructor');
   const inst = ins.error ? undefined : ins.data; // undefined = função ainda não criada: esconde o cartão
   const mapa = link(i.mapa_url) || (i.morada ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.morada) : '');
   const tel = wa(i.telefone) ? 'tel:+' + wa(i.telefone) : '', w = waLink(i.whatsapp, `Olá! Sou ${S.name} e gostava de falar com o ${S.gym}.`);
@@ -1230,11 +1243,10 @@ async function ginasioM(el) {
   const instr = inst === undefined ? '' : inst && inst.nome
     ? `<div class="card"><span class="mu">O teu instrutor</span><div class="big">${esc(inst.nome)}</div>${iw ? `<div class="acts" style="margin-top:10px">${bt(iw, 'brand-whatsapp', 'Falar com o instrutor')}</div>` : ''}</div>`
     : '<div class="card"><span class="mu">O teu instrutor</span><p style="margin:6px 0 0">Ainda não tens instrutor atribuído. Pergunta na receção.</p></div>';
-  const lojaCard = !lj.error && lj.count > 0 ? `<button type="button" class="card row open" id="ljgo" style="width:100%;text-align:left;font:inherit;color:inherit;align-items:center;gap:12px"><div class="who"><span class="ki o" style="margin:0"><i class="ti ti-shopping-bag" aria-hidden="true"></i></span><div><strong>Loja do ginásio</strong><br><span class="mu">Suplementos e material desportivo. Encomenda e levanta no ginásio.</span></div></div><i class="ti ti-chevron-right" aria-hidden="true"></i></button>` : '';
+  const lojaCard = '';
   const corpo = lojaCard + contactos + horario + instr;
   el.innerHTML = `<h2>O meu ginásio</h2>${i.exemplo ? '<p class="mu">Dados de exemplo: o ginásio ainda não preencheu os seus dados reais.</p>' : ''}` +
     (corpo || vazio('map-pin', 'Ainda sem informação', 'O ginásio ainda não preencheu a morada, o horário e os contactos.'));
-  if ($id('ljgo')) $id('ljgo').onclick = () => { S.lojaM = true; LM.aba = 'prod'; ginasioM(el); window.scrollTo(0, 0); };
 }
 
 function conquistas(D) {
@@ -1595,7 +1607,7 @@ db.auth.onAuthStateChange((_e, s) => {
 });
 
 /* ================= LOJA (dono gere; membros encomendam e levantam no ginásio) ================= */
-const LOJA_PRECOS = false; // o dono decide na demo. Quando passar a true, aparecem preços (o campo "price" já existe na BD)
+const LOJA_PRECOS = true; // preços visíveis (campo "price" na BD; produto sem preço não mostra valor)
 const LOJA_CATS = ['Suplementos', 'Material desportivo', 'Acessórios', 'Vestuário', 'Outros'];
 const LOJA_IMGS = [['proteina', 'Proteína (tubo)'], ['creatina', 'Creatina (pote)'], ['barras', 'Barras'], ['shaker', 'Shaker'], ['garrafa', 'Garrafa de água'], ['luvas', 'Luvas'], ['corda', 'Corda de saltar'], ['faixa', 'Faixa elástica'], ['toalha', 'Toalha'], ['saco', 'Saco de treino']];
 const LOJA_SVG = {
@@ -1643,6 +1655,7 @@ function lojaPicker(el, prods, st, o) {
   const q = id => st.cart[id] || 0, lim = p => Math.min(p.stock, max);
   const linhas = Object.entries(st.cart).map(([id, v]) => [disp.find(p => p.id === id), v]).filter(([p, v]) => p && v > 0);
   const n = linhas.reduce((s, [, v]) => s + v, 0);
+  const tot = LOJA_PRECOS && n && linhas.every(([p]) => p.price != null) ? linhas.reduce((a, [p, v]) => a + p.price * v, 0) : null, totTxt = tot != null ? ` · ${kz(tot)}` : '';
   const again = () => lojaPicker(el, prods, st, o);
   const vis = (st.cat ? disp.filter(p => p.category === st.cat) : disp).slice().sort((a, b) => ord(a.category) - ord(b.category) || a.name.localeCompare(b.name));
   const pills = cats.length > 1 ? `<nav class="pills" aria-label="Categorias">${['', ...cats].map(c => `<button type="button" data-lc="${esc(c)}" aria-pressed="${(st.cat || '') === c}">${c ? esc(c) : 'Todos'}</button>`).join('')}</nav>` : '';
@@ -1656,8 +1669,8 @@ function lojaPicker(el, prods, st, o) {
         <div class="pcf">${LOJA_PRECOS && p.price != null ? `<span class="pcp">${kz(p.price)}</span>` : ''}<span class="pcs ${c}">${t}</span>${acao}</div></div></article>`;
   };
   const grelha = vis.length ? `<div class="pbar"><strong>${esc(st.cat || 'Todos os produtos')}</strong><span>${vis.length} produto${vis.length === 1 ? '' : 's'}</span></div><div class="pg">${vis.map(cartao).join('')}</div>` : '<p class="mu">Ainda não há produtos disponíveis.</p>';
-  const barra = n ? `<div class="cbar"><span><b>${lojaNArt(n)}</b> no pedido</span><button type="button" class="btn" data-lr="1">Ver pedido</button></div>` : '';
-  const resumo = n ? `<div class="card" id="ljr"><h3>${o.titulo} <span class="mu">${lojaNArt(n)}</span></h3>${linhas.map(([p, v]) => `<div class="rg"><span>${esc(p.name)} × ${v}</span><button type="button" class="btn ghost" data-lx="${p.id}" aria-label="Remover ${esc(p.name)}">×</button></div>`).join('')}${o.extra(st)}<p class="err" id="lje"></p><button type="button" class="btn" id="ljs">${o.botao}</button></div>` : '';
+  const barra = n ? `<div class="cbar"><span><b>${lojaNArt(n)}</b> no pedido${totTxt}</span><button type="button" class="btn" data-lr="1">Ver pedido</button></div>` : '';
+  const resumo = n ? `<div class="card" id="ljr"><h3>${o.titulo} <span class="mu">${lojaNArt(n)}</span></h3>${linhas.map(([p, v]) => `<div class="rg"><span>${esc(p.name)} × ${v}</span><button type="button" class="btn ghost" data-lx="${p.id}" aria-label="Remover ${esc(p.name)}">×</button></div>`).join('')}${tot != null ? `<div class="rg"><strong>Total</strong><strong>${kz(tot)}</strong></div>` : ''}${o.extra(st)}<p class="err" id="lje"></p><button type="button" class="btn" id="ljs">${o.botao}</button></div>` : '';
   el.innerHTML = `${o.topo || ''}${st.msg ? `<p class="ok" role="status">${esc(st.msg)}</p>` : ''}${pills}${grelha}${barra}${resumo}${o.fim || ''}`;
   el.oninput = el.onchange = ev => o.entrada && o.entrada(ev.target, again);
   el.onclick = async ev => {
@@ -1683,9 +1696,9 @@ async function lojaM(el) {
   const me = await db.from('member_status').select('member_id').eq('profile_id', S.uid).maybeSingle(), mid = me.data?.member_id;
   const [p, o] = await Promise.all([
     db.from('products').select('*').eq('active', true).order('name'),
-    mid ? db.from('orders').select('id, status, note, created_at, order_items(name, qty)').eq('member_id', mid).order('created_at', { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })]);
+    mid ? db.from('orders').select('id, status, note, created_at, order_items(product_id, name, qty)').eq('member_id', mid).order('created_at', { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })]);
   const e = p.error || o.error, abertas = e ? 0 : o.data.filter(x => ['pending', 'ready'].includes(x.status)).length;
-  const topo = `<div class="lj-hero"><button type="button" class="lj-back" data-lv="1" aria-label="Voltar ao Ginásio"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><div><h3>Loja do ginásio</h3><span>Suplementos e material desportivo. Encomenda aqui e levanta no ginásio.</span></div></div>
+  const topo = `<div class="lj-hero"><div><h3>Loja do ginásio</h3><span>Suplementos e material desportivo. Encomenda aqui e levanta no ginásio.</span></div></div>
     <div class="usp"><span><i class="ti ti-shopping-bag" aria-hidden="true"></i>Encomenda no app</span><span><i class="ti ti-map-pin" aria-hidden="true"></i>Levanta no ginásio</span><span><i class="ti ti-box" aria-hidden="true"></i>Stock atualizado</span></div>
     <nav class="modes" aria-label="Loja"><button type="button" data-la="prod" aria-pressed="${LM.aba === 'prod'}">Produtos</button><button type="button" data-la="enc" aria-pressed="${LM.aba === 'enc'}">As minhas encomendas${abertas ? ` (${abertas})` : ''}</button></nav>`;
   const clique = t => {
@@ -1694,11 +1707,20 @@ async function lojaM(el) {
   };
   if (e) { el.innerHTML = `${topo}<p class="err">${esc(lojaErr(e))}</p>`; el.onclick = ev => { const t = ev.target.closest('button'); if (t) clique(t); }; return; }
   if (LM.aba === 'enc') {
-    const msg = { pending: 'A aguardar confirmação do ginásio.', ready: 'Pronta para levantar no ginásio.', delivered: 'Entregue.', cancelled: 'Cancelada.' };
-    el.innerHTML = `${topo}<p class="err" id="lme"></p>${o.data.length ? `<div class="list">${o.data.map(x => `<div class="card ord"><div class="row"><strong>${lojaData(x.created_at)}</strong>${lojaTag(x.status)}</div>
-      <ul>${x.order_items.map(i => `<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul><span class="mu">${msg[x.status]}</span>${x.status === 'pending' ? `<div class="acts"><button type="button" class="btn ghost" data-lcx="${x.id}">Cancelar encomenda</button></div>` : ''}</div>`).join('')}</div>` : vazio('shopping-bag', 'Ainda sem encomendas', 'Quando fizeres uma encomenda, vês aqui o estado.')}`;
+    const msg = { pending: 'A aguardar confirmação do ginásio.', ready: 'Pronta! Levanta na receção do ginásio.', delivered: 'Entregue. Obrigado!', cancelled: 'Encomenda cancelada.' }, pm = Object.fromEntries(p.data.map(x => [x.id, x])), pas = ['Pedida', 'Pronta', 'Entregue'], pos = { pending: 0, ready: 1, delivered: 2 };
+    el.innerHTML = `${topo}<p class="err" id="lme"></p>${o.data.length ? `<div class="list">${o.data.map(x => `<article class="oc${x.status === 'ready' ? ' rdy' : ''}"><div class="oh"><div><b>Encomenda #${esc(String(x.id).slice(0, 6).toUpperCase())}</b><span class="mu">${lojaData(x.created_at)}</span></div>${lojaTag(x.status)}</div>
+      ${x.status === 'cancelled' ? '' : `<ol class="trk" aria-label="Estado da encomenda">${pas.map((l, n) => `<li class="${n <= pos[x.status] ? 'on' : ''}"${n === pos[x.status] ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`}
+      <div class="ol">${x.order_items.map(i => `<div class="oi"><span class="oth">${lojaThumb(pm[i.product_id])}</span><span class="oin">${esc(i.name)}</span><b>× ${i.qty}</b></div>`).join('')}</div>
+      <p class="omsg${x.status === 'ready' ? ' ok' : ''}">${msg[x.status]}</p>
+      <div class="acts">${x.status === 'pending' ? `<button type="button" class="btn ghost" data-lcx="${x.id}">Cancelar</button>` : ''}<button type="button" class="btn${x.status === 'delivered' ? '' : ' ghost'}" data-lre="${x.id}"><i class="ti ti-refresh" aria-hidden="true"></i> Encomendar de novo</button></div></article>`).join('')}</div>` : `${vazio('shopping-bag', 'Ainda sem encomendas', 'Quando fizeres uma encomenda, vês aqui o estado.')}<div class="acts" style="justify-content:center"><button type="button" class="btn" data-la="prod">Ver produtos</button></div>`}`;
     el.onclick = async ev => {
       const t = ev.target.closest('button'); if (!t || clique(t)) return;
+      if (t.dataset.lre) {
+        const x = o.data.find(y => String(y.id) === t.dataset.lre); let n = 0;
+        for (const i of x ? x.order_items : []) { const pr = pm[i.product_id]; if (pr && pr.stock > 0) { LM.cart[pr.id] = Math.min(i.qty, pr.stock, 20); n++; } }
+        if (!n) { $id('lme').textContent = 'Estes produtos já não estão disponíveis.'; return; }
+        LM.aba = 'prod'; LM.msg = 'Artigos adicionados ao pedido. Confirma e envia em baixo.'; lojaM(el); return;
+      }
       if (t.dataset.lcx) {
         if (!confirm('Cancelar esta encomenda?')) return;
         t.disabled = true; const r = await db.rpc('cancel_my_order', { p_order: t.dataset.lcx });
@@ -1843,7 +1865,7 @@ function lojaBal(el, nav, { p, m, s }) {
   lojaPicker(el, p, st, op);
 }
 
-const VIEWS = { gestao: { dash, planos, membros, faturacao, loja, config }, pt: { alunos: pt, exercicios, treinos }, membro: { inicio: membro, treino: treinoM, avaliacao: avalM, pagamentos: pagM, ginasio: ginasioM } };
+const VIEWS = { gestao: { dash, planos, membros, faturacao, loja, config }, pt: { alunos: pt, exercicios, treinos }, membro: { inicio: membro, treino: treinoM, avaliacao: avalM, pagamentos: pagM, loja: lojaM, ginasio: ginasioM } };
 
 db.auth.getSession().then(({ data }) => data.session ? boot() : loginView());
 </script>
