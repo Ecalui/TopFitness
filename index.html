@@ -303,6 +303,9 @@ dialog.acd{max-height:90dvh;overflow:auto}
 .xd summary{cursor:pointer;list-style:none}
 .xd summary::-webkit-details-marker{display:none}
 .modes.wrap{flex-wrap:wrap;overflow:visible}
+.pimg{flex:none;width:72px;height:72px;border-radius:14px;object-fit:cover;background:#eaf2fb;border:1px solid var(--line)}
+.ord ul{margin:8px 0;padding-left:20px}
+.pr .sr b{min-width:22px;text-align:center}
 #nv{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);background:#0d2038;color:#fff;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap}
 #nv .btn{min-height:40px;padding:8px 16px}
 #nv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);padding:8px 12px}
@@ -451,7 +454,7 @@ async function boot() {
 }
 
 const NAV = {
-  gestao: [['dash', 'Painel', 'layout-dashboard'], ['planos', 'Planos', 'tags'], ['membros', 'Membros', 'users'], ['faturacao', 'Faturação', 'receipt'], ['config', 'Ginásio', 'settings']],
+  gestao: [['dash', 'Painel', 'layout-dashboard'], ['planos', 'Planos', 'tags'], ['membros', 'Membros', 'users'], ['faturacao', 'Faturação', 'receipt'], ['loja', 'Loja', 'shopping-bag'], ['config', 'Ginásio', 'settings']],
   pt: [['alunos', 'Alunos', 'users'], ['exercicios', 'Exercícios', 'barbell'], ['treinos', 'Treinos', 'clipboard-list']],
   membro: [['inicio', 'Início', 'home'], ['treino', 'Treino', 'barbell'], ['avaliacao', 'Progresso', 'chart-line'], ['pagamentos', 'Pagamentos', 'receipt'], ['ginasio', 'Ginásio', 'map-pin']]};
 
@@ -467,7 +470,7 @@ function shell() {
   document.body.classList.remove('is-login');
   if (!S.welcomed) { S.welcomed = true; splash(); }
   S.sec = S.sec || {};
-  const items = NAV[S.mode].filter(([k]) => !(k === 'ginasio' && S.info == null) && !(k === 'config' && (S.info == null || !(S.roles.includes('owner') || S.roles.includes('admin'))))), cur = S.sec[S.mode] || items[0][0];
+  const items = NAV[S.mode].filter(([k]) => !(k === 'ginasio' && S.info == null) && !(k === 'loja' && !S.roles.includes('owner')) && !(k === 'config' && (S.info == null || !(S.roles.includes('owner') || S.roles.includes('admin'))))), cur = S.sec[S.mode] || items[0][0];
   const sw = S.modes.length > 1
     ? `<nav class="modes seg no-print" aria-label="Modo">${S.modes.map(m => `<button data-m="${m}" aria-pressed="${m === S.mode}"><span class="lf">${MODES[m]}</span><span class="ls" aria-hidden="true">${MODES_S[m]}</span></button>`).join('')}</nav>` : '';
   const nav = items.length > 1
@@ -479,8 +482,8 @@ function shell() {
   $id('th').onclick = () => { T = T === 'dark' ? 'light' : 'dark'; tema(T); try { localStorage.setItem('theme', T); } catch {} shell(); };
   $id('out').onclick = async () => { S = {}; await db.auth.signOut(); loginView(); };
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-    S.eg = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.mode = b.dataset.m; try { localStorage.setItem('mode', S.mode); } catch {} shell(); });
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.eg = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.sec[S.mode] = b.dataset.s; shell(); });
+    S.eg = null; S.lojaM = false; LJ.edit = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.mode = b.dataset.m; try { localStorage.setItem('mode', S.mode); } catch {} shell(); });
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.eg = null; S.lojaM = false; LJ.edit = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.sec[S.mode] = b.dataset.s; shell(); });
   VIEWS[S.mode][cur]($id('view'));
 }
 
@@ -1137,7 +1140,8 @@ function horarioCard(sem, nota) {
 const linhasHorario = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?):\s+(.*)$/); return m ? [m[1], m[2]] : [x, '']; });
 
 async function ginasioM(el) {
-  const i = S.info || {}, ins = await db.rpc('my_instructor');
+  if (S.lojaM) return lojaM(el);
+  const i = S.info || {}, [ins, lj] = await Promise.all([db.rpc('my_instructor'), db.from('products').select('id', { count: 'exact', head: true }).eq('active', true)]);
   const inst = ins.error ? undefined : ins.data; // undefined = função ainda não criada: esconde o cartão
   const mapa = link(i.mapa_url) || (i.morada ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.morada) : '');
   const tel = wa(i.telefone) ? 'tel:+' + wa(i.telefone) : '', w = waLink(i.whatsapp, `Olá! Sou ${S.name} e gostava de falar com o ${S.gym}.`);
@@ -1149,9 +1153,11 @@ async function ginasioM(el) {
   const instr = inst === undefined ? '' : inst && inst.nome
     ? `<div class="card"><span class="mu">O teu instrutor</span><div class="big">${esc(inst.nome)}</div>${iw ? `<div class="acts" style="margin-top:10px">${bt(iw, 'brand-whatsapp', 'Falar com o instrutor')}</div>` : ''}</div>`
     : '<div class="card"><span class="mu">O teu instrutor</span><p style="margin:6px 0 0">Ainda não tens instrutor atribuído. Pergunta na receção.</p></div>';
-  const corpo = contactos + horario + instr;
+  const lojaCard = !lj.error && lj.count > 0 ? `<button type="button" class="card row open" id="ljgo" style="width:100%;text-align:left;font:inherit;color:inherit;align-items:center;gap:12px"><div class="who"><span class="ki o" style="margin:0"><i class="ti ti-shopping-bag" aria-hidden="true"></i></span><div><strong>Loja do ginásio</strong><br><span class="mu">Suplementos e material desportivo. Encomenda e levanta no ginásio.</span></div></div><i class="ti ti-chevron-right" aria-hidden="true"></i></button>` : '';
+  const corpo = lojaCard + contactos + horario + instr;
   el.innerHTML = `<h2>O meu ginásio</h2>${i.exemplo ? '<p class="mu">Dados de exemplo: o ginásio ainda não preencheu os seus dados reais.</p>' : ''}` +
     (corpo || vazio('map-pin', 'Ainda sem informação', 'O ginásio ainda não preencheu a morada, o horário e os contactos.'));
+  if ($id('ljgo')) $id('ljgo').onclick = () => { S.lojaM = true; LM.aba = 'prod'; ginasioM(el); window.scrollTo(0, 0); };
 }
 
 function conquistas(D) {
@@ -1511,7 +1517,250 @@ db.auth.onAuthStateChange((_e, s) => {
   if (S.uid && (!s || s.user.id !== S.uid)) setTimeout(() => s ? boot() : loginView(), 0);
 });
 
-const VIEWS = { gestao: { dash, planos, membros, faturacao, config }, pt: { alunos: pt, exercicios, treinos }, membro: { inicio: membro, treino: treinoM, avaliacao: avalM, pagamentos: pagM, ginasio: ginasioM } };
+/* ================= LOJA (dono gere; membros encomendam e levantam no ginásio) ================= */
+const LOJA_PRECOS = false; // o dono decide na demo. Quando passar a true, aparecem preços (o campo "price" já existe na BD)
+const LOJA_CATS = ['Suplementos', 'Material desportivo', 'Acessórios', 'Vestuário', 'Outros'];
+const LOJA_IMGS = [['proteina', 'Proteína (tubo)'], ['creatina', 'Creatina (pote)'], ['barras', 'Barras'], ['shaker', 'Shaker'], ['garrafa', 'Garrafa de água'], ['luvas', 'Luvas'], ['corda', 'Corda de saltar'], ['faixa', 'Faixa elástica'], ['toalha', 'Toalha'], ['saco', 'Saco de treino']];
+const LOJA_SVG = {
+  proteina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="58" y="72" width="84" height="94" rx="12" fill="#1f6fc2"/><rect x="54" y="54" width="92" height="24" rx="9" fill="#0d2038"/><rect x="70" y="96" width="60" height="46" rx="7" fill="#fff"/><rect x="78" y="105" width="44" height="7" rx="3.5" fill="#ff8a2a"/><rect x="78" y="119" width="30" height="5" rx="2.5" fill="#9bb0c6"/><rect x="78" y="129" width="38" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
+  creatina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="50" y="92" width="100" height="74" rx="14" fill="#ff8a2a"/><rect x="56" y="70" width="88" height="26" rx="9" fill="#0d2038"/><rect x="66" y="108" width="68" height="40" rx="7" fill="#fff"/><rect x="74" y="117" width="52" height="7" rx="3.5" fill="#1f6fc2"/><rect x="74" y="131" width="34" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
+  barras: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><g transform="rotate(-14 100 100)"><rect x="42" y="56" width="116" height="40" rx="10" fill="#ff8a2a"/><rect x="42" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="144" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="70" y="68" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="80" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="42" y="104" width="116" height="40" rx="10" fill="#1f6fc2"/><rect x="42" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="144" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="70" y="116" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="128" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/></g></svg>`,
+  shaker: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M68 82h64l-6 78q-1 8-9 8H83q-8 0-9-8z" fill="#eaf2fb" stroke="#1f6fc2" stroke-width="5" stroke-linejoin="round"/><path d="M70.6 116h58.8l-3.4 44q-1 6-7 6H81q-6 0-7-6z" fill="#1f6fc2" opacity=".85"/><rect x="62" y="62" width="76" height="22" rx="9" fill="#0d2038"/><rect x="86" y="48" width="28" height="16" rx="6" fill="#ff8a2a"/><path d="M92 128h16M92 140h10M92 152h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  garrafa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="72" y="62" width="56" height="106" rx="18" fill="#7db8f0"/><rect x="84" y="42" width="32" height="24" rx="7" fill="#0d2038"/><rect x="72" y="104" width="56" height="18" fill="#fff" opacity=".65"/><path d="M92 80q8 10 0 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><rect x="82" y="132" width="36" height="6" rx="3" fill="#1f6fc2"/></svg>`,
+  luvas: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><g fill="#1f6fc2"><rect x="62" y="52" width="16" height="52" rx="8"/><rect x="80" y="44" width="16" height="58" rx="8"/><rect x="98" y="46" width="16" height="56" rx="8"/><rect x="116" y="54" width="16" height="48" rx="8"/><rect x="58" y="92" width="78" height="62" rx="20"/><rect x="36" y="104" width="40" height="18" rx="9" transform="rotate(-32 56 113)"/></g><rect x="60" y="144" width="74" height="26" rx="9" fill="#0d2038"/><rect x="82" y="153" width="30" height="7" rx="3.5" fill="#ff8a2a"/></svg>`,
+  corda: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M62 84C34 196 166 196 138 84" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/><rect x="52" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="128" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="52" y="58" width="20" height="8" fill="#1f6fc2"/><rect x="128" y="58" width="20" height="8" fill="#1f6fc2"/></svg>`,
+  faixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><ellipse cx="100" cy="104" rx="60" ry="34" fill="none" stroke="#ff8a2a" stroke-width="16"/><ellipse cx="100" cy="104" rx="44" ry="22" fill="none" stroke="#1f6fc2" stroke-width="12" transform="rotate(-18 100 104)"/></svg>`,
+  toalha: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="46" y="76" width="108" height="26" rx="9" fill="#1f6fc2"/><rect x="50" y="104" width="100" height="26" rx="9" fill="#7db8f0"/><rect x="54" y="132" width="92" height="26" rx="9" fill="#ff8a2a"/><rect x="46" y="86" width="108" height="5" fill="#fff" opacity=".5"/><rect x="50" y="114" width="100" height="5" fill="#fff" opacity=".5"/><rect x="54" y="142" width="92" height="5" fill="#fff" opacity=".5"/></svg>`,
+  saco: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M72 98C72 58 128 58 128 98" fill="none" stroke="#0d2038" stroke-width="9" stroke-linecap="round"/><rect x="40" y="92" width="120" height="70" rx="24" fill="#1f6fc2"/><rect x="82" y="112" width="36" height="34" rx="10" fill="#0d2038"/><path d="M82 120h36" stroke="#ff8a2a" stroke-width="4"/><rect x="46" y="116" width="26" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`,
+  caixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M54 80l46 22v60l-46-22z" fill="#1f6fc2"/><path d="M146 80l-46 22v60l46-22z" fill="#7db8f0"/><path d="M54 80l46-20 46 20-46 22z" fill="#9fd0fb"/><path d="M100 102v60" stroke="#fff" stroke-width="4"/></svg>`
+};
+// produtos de exemplo (ilustrações próprias, sem marcas); o dono edita ou apaga
+// image_url guarda ou o link de uma foto real (https://...) ou "ilu:<chave>" para uma das ilustrações da app
+const LOJA_SEED = [
+  ['Proteína em pó', 'Suplementos', 'Suplemento alimentar em pó. Embalagem de 1 kg.', 12, 'proteina'],
+  ['Creatina', 'Suplementos', 'Suplemento alimentar em pó. Pote de 300 g.', 8, 'creatina'],
+  ['Barras de proteína', 'Suplementos', 'Caixa com 12 barras. Sabores variados.', 20, 'barras'],
+  ['Shaker', 'Material desportivo', 'Copo misturador de 700 ml, com tampa.', 15, 'shaker'],
+  ['Garrafa de água', 'Material desportivo', 'Garrafa de 1 litro.', 10, 'garrafa'],
+  ['Luvas de treino', 'Acessórios', 'Luvas com punho ajustável. Tamanhos S, M e L.', 6, 'luvas'],
+  ['Corda de saltar', 'Acessórios', 'Corda ajustável, com pegas antiderrapantes.', 14, 'corda'],
+  ['Faixa elástica', 'Acessórios', 'Faixa de resistência em látex.', 0, 'faixa'],
+  ['Toalha de treino', 'Acessórios', 'Toalha de microfibra, 40 × 80 cm.', 25, 'toalha'],
+  ['Saco de treino', 'Acessórios', 'Saco desportivo com bolso lateral.', 3, 'saco']];
+const LOJA_ST = { pending: ['Pendente', 'expiring'], ready: ['Pronta', 'active'], delivered: ['Entregue', ''], cancelled: ['Cancelada', 'expired'] };
+const svgUri = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+const lojaFoto = p => { const u = p?.image_url || ''; return /^https:\/\//.test(u) ? u : svgUri(LOJA_SVG[u.replace(/^ilu:/, '')] || LOJA_SVG.caixa); };
+const lojaThumb = p => `<img class="pimg" src="${esc(lojaFoto(p))}" alt="" loading="lazy">`;
+const lojaPreco = p => LOJA_PRECOS && p.price != null ? `<span class="mu"> · ${kz(p.price)}</span>` : '';
+const lojaEst = p => p.stock < 1 ? ['Esgotado', 'expired'] : p.stock <= 3 ? ['Últimas unidades', 'expiring'] : ['Disponível', 'active'];
+const lojaData = d => new Date(d).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const lojaTag = s => `<span class="tag ${LOJA_ST[s][1]}"${LOJA_ST[s][1] ? '' : ' style="background:var(--line)"'}>${LOJA_ST[s][0]}</span>`;
+const lojaErr = e => e?.message || 'Erro';
+const lojaNArt = n => `${n} artigo${n === 1 ? '' : 's'}`;
+
+// catálogo por categorias + carrinho: usado pelo membro (encomenda) e pelo dono (venda no balcão)
+function lojaPicker(el, prods, st, o) {
+  const disp = prods.filter(p => p.active), ord = c => { const i = LOJA_CATS.indexOf(c); return i < 0 ? 99 : i; }, max = o.max || 99;
+  const cats = [...new Set(disp.map(p => p.category))].sort((a, b) => ord(a) - ord(b) || a.localeCompare(b));
+  if (st.cat && !cats.includes(st.cat)) st.cat = null;
+  const q = id => st.cart[id] || 0, lim = p => Math.min(p.stock, max);
+  const linhas = Object.entries(st.cart).map(([id, v]) => [disp.find(p => p.id === id), v]).filter(([p, v]) => p && v > 0);
+  const n = linhas.reduce((s, [, v]) => s + v, 0);
+  const again = top => { lojaPicker(el, prods, st, o); if (top) window.scrollTo(0, 0); };
+  const cab = st.cat ? `<div class="row xh"><button type="button" class="btn ghost" data-lb="1"><i class="ti ti-arrow-left" aria-hidden="true"></i> Categorias</button><div style="flex:1;min-width:0"><h3 style="margin:0">${esc(st.cat)}</h3></div></div>` : '';
+  const lista = () => `<div class="list">${disp.filter(p => p.category === st.cat).map(p => {
+    const [t, c] = lojaEst(p), k = q(p.id);
+    return `<div class="card row pr" style="gap:12px;align-items:center">${lojaThumb(p)}<div style="flex:1;min-width:0"><strong>${esc(p.name)}</strong>${p.description ? `<br><span class="mu">${esc(p.description)}</span>` : ''}<br><span class="tag ${c}">${t}</span>${lojaPreco(p)}</div>${
+      p.stock < 1 ? '' : k ? `<div class="sr"><button type="button" class="btn ghost" data-lm="${p.id}" aria-label="Menos ${esc(p.name)}">−</button><b>${k}</b><button type="button" class="btn ghost" data-lp="${p.id}" aria-label="Mais ${esc(p.name)}"${k >= lim(p) ? ' disabled' : ''}>+</button></div>`
+        : `<button type="button" class="btn" data-lp="${p.id}" aria-label="Adicionar ${esc(p.name)}">+</button>`}</div>`; }).join('')}</div>`;
+  const grelha = () => cats.length ? `<div class="gx">${cats.map(c => { const k = disp.filter(p => p.category === c).length;
+    return `<button type="button" data-lc="${esc(c)}" aria-label="${esc(c)}, ${k} produto${k === 1 ? '' : 's'}"><b>${esc(c)}</b><span class="n"><span>${k} produto${k === 1 ? '' : 's'}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></span></button>`; }).join('')}</div>` : '<p class="mu">Ainda não há produtos disponíveis.</p>';
+  const resumo = n ? `<div class="card"><h3>${o.titulo} <span class="mu">${lojaNArt(n)}</span></h3>${linhas.map(([p, v]) => `<div class="rg"><span>${esc(p.name)} × ${v}</span><button type="button" class="btn ghost" data-lx="${p.id}" aria-label="Remover ${esc(p.name)}">×</button></div>`).join('')}${o.extra(st)}<p class="err" id="lje"></p><button type="button" class="btn" id="ljs">${o.botao}</button></div>` : '';
+  el.innerHTML = `${o.topo || ''}${st.msg ? `<p class="ok" role="status">${esc(st.msg)}</p>` : ''}${cab}${st.cat ? lista() : grelha()}${resumo}${o.fim || ''}`;
+  el.oninput = el.onchange = ev => o.entrada && o.entrada(ev.target, () => again());
+  el.onclick = async ev => {
+    const t = ev.target.closest('button'); if (!t) return; const D = t.dataset;
+    if (o.clique && o.clique(t)) return;
+    st.msg = '';
+    if (D.lc != null) { st.cat = D.lc; return again(true); }
+    if (D.lb) { st.cat = null; return again(true); }
+    if (D.lp) { const p = disp.find(x => x.id === D.lp); st.cart[D.lp] = Math.min(q(D.lp) + 1, lim(p)); return again(); }
+    if (D.lm) { st.cart[D.lm] = q(D.lm) - 1; if (st.cart[D.lm] < 1) delete st.cart[D.lm]; return again(); }
+    if (D.lx) { delete st.cart[D.lx]; return again(); }
+    if (t.id === 'ljs') {
+      t.disabled = true;
+      const e = await o.enviar(linhas.map(([p, v]) => ({ product_id: p.id, qty: v })));
+      if (e) { $id('lje').textContent = e; t.disabled = false; }
+    }
+  };
+}
+
+// ---------- membro: ver produtos, encomendar, acompanhar e cancelar encomendas pendentes ----------
+const LM = { cat: null, cart: {}, note: '', aba: 'prod', msg: '' };
+async function lojaM(el) {
+  const me = await db.from('member_status').select('member_id').eq('profile_id', S.uid).maybeSingle(), mid = me.data?.member_id;
+  const [p, o] = await Promise.all([
+    db.from('products').select('*').eq('active', true).order('name'),
+    mid ? db.from('orders').select('id, status, note, created_at, order_items(name, qty)').eq('member_id', mid).order('created_at', { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })]);
+  const e = p.error || o.error, abertas = e ? 0 : o.data.filter(x => ['pending', 'ready'].includes(x.status)).length;
+  const topo = `<div class="row xh"><button type="button" class="btn ghost" data-lv="1"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ginásio</button><div style="flex:1;min-width:0"><h3 style="margin:0">Loja</h3><span class="mu">Encomenda aqui e levanta no ginásio</span></div></div>
+    <nav class="modes" aria-label="Loja"><button type="button" data-la="prod" aria-pressed="${LM.aba === 'prod'}">Produtos</button><button type="button" data-la="enc" aria-pressed="${LM.aba === 'enc'}">As minhas encomendas${abertas ? ` (${abertas})` : ''}</button></nav>`;
+  const clique = t => {
+    if (t.dataset.lv) { S.lojaM = false; ginasioM(el); window.scrollTo(0, 0); return true; }
+    if (t.dataset.la) { LM.aba = t.dataset.la; lojaM(el); return true; }
+  };
+  if (e) { el.innerHTML = `${topo}<p class="err">${esc(lojaErr(e))}</p>`; el.onclick = ev => { const t = ev.target.closest('button'); if (t) clique(t); }; return; }
+  if (LM.aba === 'enc') {
+    const msg = { pending: 'A aguardar confirmação do ginásio.', ready: 'Pronta para levantar no ginásio.', delivered: 'Entregue.', cancelled: 'Cancelada.' };
+    el.innerHTML = `${topo}<p class="err" id="lme"></p>${o.data.length ? `<div class="list">${o.data.map(x => `<div class="card ord"><div class="row"><strong>${lojaData(x.created_at)}</strong>${lojaTag(x.status)}</div>
+      <ul>${x.order_items.map(i => `<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul><span class="mu">${msg[x.status]}</span>${x.status === 'pending' ? `<div class="acts"><button type="button" class="btn ghost" data-lcx="${x.id}">Cancelar encomenda</button></div>` : ''}</div>`).join('')}</div>` : vazio('shopping-bag', 'Ainda sem encomendas', 'Quando fizeres uma encomenda, vês aqui o estado.')}`;
+    el.onclick = async ev => {
+      const t = ev.target.closest('button'); if (!t || clique(t)) return;
+      if (t.dataset.lcx) {
+        if (!confirm('Cancelar esta encomenda?')) return;
+        t.disabled = true; const r = await db.rpc('cancel_my_order', { p_order: t.dataset.lcx });
+        if (r.error) { $id('lme').textContent = r.error.message; t.disabled = false; } else lojaM(el);
+      }
+    };
+    el.oninput = el.onchange = null; return;
+  }
+  lojaPicker(el, p.data, LM, {
+    titulo: 'A minha encomenda', botao: 'Fazer encomenda', topo, clique, max: 20,
+    extra: s => `<label>Nota para o ginásio (opcional)<textarea id="ljn" rows="2">${esc(s.note)}</textarea></label>`,
+    entrada: t => { if (t.id === 'ljn') LM.note = t.value; },
+    enviar: async itens => {
+      const r = await db.rpc('place_order', { p_items: itens, p_note: LM.note.trim() || null });
+      if (r.error) return r.error.message;
+      LM.cart = {}; LM.note = ''; LM.cat = null; LM.aba = 'enc'; LM.msg = ''; lojaM(el); return null;
+    } });
+}
+
+// ---------- dono: encomendas, produtos e venda no balcão ----------
+const LJ = { aba: 'enc', f: 'pending', edit: null, bal: { cat: null, cart: {}, mem: '', cli: '', method: 'cash', msg: '' } };
+async function loja(el) {
+  if (!S.roles.includes('owner')) return el.innerHTML = vazio('lock', 'Sem acesso', 'A gestão da loja é só para o dono.');
+  const [p, o, m, s] = await Promise.all([
+    db.from('products').select('*').order('category').order('name'),
+    db.from('orders').select('id, member_id, status, note, created_at, order_items(product_id, name, qty)').order('created_at', { ascending: false }).limit(150),
+    db.from('member_status').select('member_id, full_name, phone').order('full_name'),
+    db.from('sales').select('id, member_id, buyer, total, order_id, created_at, sale_items(name, qty)').order('created_at', { ascending: false }).limit(20)]);
+  const e = p.error || o.error || m.error || s.error; if (e) return el.innerHTML = `<p class="err">${esc(lojaErr(e))}</p>`;
+  const pend = o.data.filter(x => x.status === 'pending').length;
+  const nav = `<nav class="modes wrap" aria-label="Loja">${[['enc', 'Encomendas' + (pend ? ` (${pend})` : '')], ['prod', 'Produtos'], ['bal', 'Venda no balcão']].map(([k, l]) => `<button type="button" data-la="${k}" aria-pressed="${k === LJ.aba}">${l}</button>`).join('')}</nav>`;
+  const D = { p: p.data, o: o.data, m: m.data, s: s.data };
+  if (LJ.aba === 'prod') return lojaProd(el, nav, D);
+  if (LJ.aba === 'bal') return lojaBal(el, nav, D);
+  lojaEnc(el, nav, D);
+}
+const lojaTopo = (el, t) => { if (t.dataset.la) { LJ.aba = t.dataset.la; LJ.edit = null; loja(el); return true; } };
+
+function lojaEnc(el, nav, { o, m }) {
+  const mem = Object.fromEntries(m.map(x => [x.member_id, x]));
+  const FL = { pending: 'Pendentes', ready: 'Prontas', delivered: 'Entregues', cancelled: 'Canceladas' };
+  const nome = x => mem[x.member_id]?.full_name || 'Membro', lista = o.filter(x => x.status === LJ.f);
+  const bt = (id, s, t, cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-os="${id}|${s}">${t}</button>`;
+  el.innerHTML = `${nav}<nav class="modes wrap" aria-label="Estado">${Object.entries(FL).map(([k, l]) => `<button type="button" data-lf="${k}" aria-pressed="${k === LJ.f}">${l} (${o.filter(x => x.status === k).length})</button>`).join('')}</nav><p class="err" id="lme"></p>
+    ${lista.length ? `<div class="list">${lista.map(x => {
+      const w = x.status === 'ready' ? waLink(mem[x.member_id]?.phone, `Olá ${nome(x).trim().split(' ')[0]}, a tua encomenda na loja do ${S.gym} está pronta para levantar.`) : '';
+      return `<div class="card ord"><div class="row"><div><strong>${esc(nome(x))}</strong><br><span class="mu">${lojaData(x.created_at)}</span></div>${lojaTag(x.status)}</div>
+        <ul>${x.order_items.map(i => `<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul>${x.note ? `<p class="mu" style="margin:0 0 8px">Nota: ${esc(x.note)}</p>` : ''}
+        ${['pending', 'ready'].includes(x.status) ? `<div class="acts">${x.status === 'pending' ? bt(x.id, 'ready', 'Marcar pronta') + bt(x.id, 'delivered', 'Entregar', 'ghost') : bt(x.id, 'delivered', 'Entregar')}${w ? `<a class="btn ghost" href="${esc(w)}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Avisar</a>` : ''}${bt(x.id, 'cancelled', 'Cancelar', 'ghost')}</div>` : ''}</div>`; }).join('')}</div>`
+      : `<p class="mu">Sem encomendas ${FL[LJ.f].toLowerCase()}.</p>`}`;
+  el.oninput = el.onchange = null;
+  el.onclick = async ev => {
+    const t = ev.target.closest('button'); if (!t) return; if (lojaTopo(el, t)) return; const D = t.dataset;
+    if (D.lf) { LJ.f = D.lf; return loja(el); }
+    if (D.os) {
+      const [id, s] = D.os.split('|'); if (s === 'cancelled' && !confirm('Cancelar esta encomenda?')) return;
+      t.disabled = true;
+      // entregar = registar a venda dessa encomenda (é aí que o stock desce)
+      const ped = o.find(x => x.id === id);
+      const r = s === 'delivered'
+        ? await db.rpc('register_sale', { p_member: null, p_buyer: null, p_method: 'cash', p_items: ped.order_items.map(i => ({ product_id: i.product_id, qty: i.qty })), p_order: id })
+        : await db.rpc('set_order_status', { p_order: id, p_status: s });
+      if (r.error) { $id('lme').textContent = r.error.message; t.disabled = false; } else loja(el);
+    }
+  };
+}
+
+function lojaProd(el, nav, { p }) {
+  if (LJ.edit) return lojaForm(el, nav, p.find(x => x.id === LJ.edit) || null);
+  const ord = c => { const i = LOJA_CATS.indexOf(c); return i < 0 ? 99 : i; }, cats = [...new Set(p.map(x => x.category))].sort((a, b) => ord(a) - ord(b) || a.localeCompare(b));
+  el.innerHTML = `${nav}<p class="err" id="lme"></p><div class="row" style="margin-bottom:12px"><span class="mu">${p.length} produto${p.length === 1 ? '' : 's'}</span><button type="button" class="btn" data-ln="1"><i class="ti ti-plus" aria-hidden="true"></i> Novo produto</button></div>
+    ${p.length ? cats.map(c => `<h3 class="gh">${esc(c)}</h3><div class="list">${p.filter(x => x.category === c).map(x => `<div class="card row" style="gap:12px;align-items:center">${lojaThumb(x)}<div style="flex:1;min-width:0"><strong>${esc(x.name)}</strong><br><span class="mu">Stock: ${x.stock}</span>${lojaPreco(x)}${x.stock < 1 ? ' <span class="tag expiring">Esgotado</span>' : ''}${x.active ? '' : ' <span class="tag expired">Oculto</span>'}</div><button type="button" class="btn ghost" data-le="${x.id}">Editar</button></div>`).join('')}</div>`).join('')
+      : vazio('shopping-bag', 'Ainda sem produtos', 'Cria o primeiro produto ou carrega os de exemplo para ver como fica.') + `<button type="button" class="btn ghost" data-lx="1" style="width:100%;margin-top:10px">Carregar produtos de exemplo (${LOJA_SEED.length})</button>`}`;
+  el.oninput = el.onchange = null;
+  el.onclick = async ev => {
+    const t = ev.target.closest('button'); if (!t) return; if (lojaTopo(el, t)) return; const D = t.dataset;
+    if (D.ln) { LJ.edit = 'novo'; return loja(el); }
+    if (D.le) { LJ.edit = D.le; return loja(el); }
+    if (D.lx) {
+      t.disabled = true; const r = await db.from('products').insert(LOJA_SEED.map(([name, category, description, stock, k]) => ({ name, category, description, stock, image_url: 'ilu:' + k, active: true })));
+      if (r.error) { $id('lme').textContent = r.error.message; t.disabled = false; } else loja(el);
+    }
+  };
+}
+
+function lojaForm(el, nav, x) {
+  const novo = !x; x = x || { name: '', category: LOJA_CATS[0], description: '', stock: 0, active: true, image_url: '', price: null };
+  const cats = LOJA_CATS.includes(x.category) ? LOJA_CATS : [...LOJA_CATS, x.category];
+  const foto = /^https:\/\//.test(x.image_url || ''), chave = (x.image_url || '').startsWith('ilu:') ? x.image_url.slice(4) : '';
+  el.innerHTML = `${nav}<form id="pf" class="card"><h3>${novo ? 'Novo produto' : 'Editar produto'}</h3>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${lojaThumb(x)}<span class="mu">Sem foto própria, usa-se a ilustração escolhida abaixo.</span></div>
+    <label>Nome<input name="name" required maxlength="80" value="${esc(x.name)}"></label>
+    <label>Categoria<select name="category">${cats.map(c => `<option${c === x.category ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label>Descrição (só informação neutra: tamanho, sabor, material)<textarea name="description" rows="3" maxlength="300">${esc(x.description || '')}</textarea></label>
+    <label>Stock (unidades)<input name="stock" type="number" min="0" step="1" required value="${x.stock}"></label>
+    ${LOJA_PRECOS ? `<label>Preço (Kz)<input name="price" type="number" min="0" step="any" value="${x.price ?? ''}"></label>` : ''}
+    <label>Imagem<select name="ilu">${foto ? '<option value="__foto" selected>Manter a foto atual</option>' : ''}<option value=""${!foto && !chave ? ' selected' : ''}>Nenhuma</option>${LOJA_IMGS.map(([k, l]) => `<option value="${k}"${k === chave ? ' selected' : ''}>Ilustração: ${l}</option>`).join('')}</select></label>
+    <label>Foto do produto (opcional; substitui a imagem acima)<input name="foto" type="file" accept="image/webp,image/jpeg,image/png"></label>
+    <label class="chk"><input type="checkbox" name="active"${x.active ? ' checked' : ''}> Visível para os membros</label>
+    <p class="err" id="lme"></p>
+    <div class="acts"><button class="btn">Guardar</button><button type="button" class="btn ghost" id="pc">Cancelar</button>${novo ? '' : '<button type="button" class="btn ghost" id="pd">Apagar</button>'}</div></form>`;
+  el.oninput = el.onchange = null;
+  el.onclick = ev => { const t = ev.target.closest('button'); if (t && lojaTopo(el, t)) return; };
+  $id('pc').onclick = () => { LJ.edit = null; loja(el); };
+  if (!novo) $id('pd').onclick = async () => {
+    if (!confirm('Apagar este produto?')) return;
+    const r = await db.from('products').delete().eq('id', x.id);
+    if (r.error) $id('lme').textContent = r.error.code === '23503' ? 'Este produto já tem encomendas. Desmarca "Visível para os membros" em vez de apagar.' : r.error.message;
+    else { LJ.edit = null; loja(el); }
+  };
+  $id('pf').onsubmit = async ev => {
+    ev.preventDefault(); const fd = new FormData(ev.target), f = fd.get('foto'), msg = t => $id('lme').textContent = t, il = fd.get('ilu');
+    const row = { name: String(fd.get('name')).trim(), category: fd.get('category'), description: String(fd.get('description')).trim() || null, stock: Math.max(0, parseInt(fd.get('stock'), 10) || 0), active: fd.get('active') === 'on' };
+    if (LOJA_PRECOS) { const v = fd.get('price'); row.price = v === '' ? null : +v; }
+    if (il !== '__foto') row.image_url = il ? 'ilu:' + il : null;
+    if (f && f.size) {
+      const ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[f.type];
+      if (!ext) return msg('Usa uma imagem WebP, JPG ou PNG.');
+      if (f.size > 3 * 1024 * 1024) return msg('Imagem com mais de 3 MB.');
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`, up = await db.storage.from('loja').upload(path, f, { contentType: f.type, cacheControl: '31536000' });
+      if (up.error) return msg(up.error.message);
+      row.image_url = db.storage.from('loja').getPublicUrl(path).data.publicUrl;
+    }
+    const r = novo ? await db.from('products').insert(row) : await db.from('products').update(row).eq('id', x.id);
+    if (r.error) return msg(r.error.message);
+    LJ.edit = null; loja(el);
+  };
+}
+
+function lojaBal(el, nav, { p, m, s }) {
+  const st = LJ.bal, mem = Object.fromEntries(m.map(x => [x.member_id, x]));
+  const hist = s.length ? `<h3 class="gh">Vendas recentes</h3><div class="list">${s.map(x => `<div class="card ord"><div class="row"><div><strong>${esc(x.member_id ? (mem[x.member_id]?.full_name || 'Membro') : (x.buyer || 'Cliente avulso'))}</strong><br><span class="mu">${lojaData(x.created_at)} · ${x.order_id ? 'Encomenda' : 'Balcão'}</span></div>${LOJA_PRECOS ? `<strong>${kz(x.total)}</strong>` : ''}</div><ul>${x.sale_items.map(i => `<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul></div>`).join('')}</div>` : '';
+  const op = {
+    titulo: 'Venda', botao: 'Registar venda (desconta do stock)', topo: nav, fim: hist, clique: t => lojaTopo(el, t),
+    extra: c => `<label>Cliente<select id="ljm"><option value="">Cliente avulso</option>${m.map(x => `<option value="${x.member_id}"${x.member_id === c.mem ? ' selected' : ''}>${esc(x.full_name)}</option>`).join('')}</select></label>${c.mem ? '' : `<label>Nome do cliente (opcional)<input id="ljc" maxlength="80" value="${esc(c.cli)}"></label>`}${LOJA_PRECOS ? `<label>Pagamento<select id="ljp">${[['cash', 'Dinheiro'], ['transfer', 'Transferência'], ['card', 'Multicaixa / TPA']].map(([k, l]) => `<option value="${k}"${k === c.method ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}`,
+    entrada: (t, redo) => { if (t.id === 'ljm') { st.mem = t.value; redo(); } if (t.id === 'ljc') st.cli = t.value; if (t.id === 'ljp') st.method = t.value; },
+    enviar: async itens => {
+      const r = await db.rpc('register_sale', { p_member: st.mem || null, p_buyer: st.mem ? null : (st.cli.trim() || null), p_method: st.method || 'cash', p_items: itens, p_order: null });
+      if (r.error) return r.error.message;
+      st.cart = {}; st.cli = ''; st.mem = ''; st.cat = null; st.msg = 'Venda registada e stock atualizado.'; loja(el); return null;
+    } };
+  lojaPicker(el, p, st, op);
+}
+
+const VIEWS = { gestao: { dash, planos, membros, faturacao, loja, config }, pt: { alunos: pt, exercicios, treinos }, membro: { inicio: membro, treino: treinoM, avaliacao: avalM, pagamentos: pagM, ginasio: ginasioM } };
 
 db.auth.getSession().then(({ data }) => data.session ? boot() : loginView());
 </script>
