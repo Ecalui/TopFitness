@@ -430,6 +430,16 @@ dialog.mz .btn{width:100%;margin-top:10px}
 .modes.seg .lf{display:none}
 .modes.seg .ls{display:inline}
 }
+/* sistema de cantos: controlos 8, cartões 12, banners 16; etiquetas e filtros ficam em pílula */
+:root{--r-ctl:8px;--r-card:12px;--r-ban:16px}
+input,select,textarea,.lg-form input{border-radius:var(--r-ctl)}
+.btn,.lg-form .btn,.pc .btn,#nav button,.mood button,.vw button{border-radius:var(--r-ctl)}
+.btn,.lg-form .btn,.btn.ghost{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.pc .btn{font-weight:700}
+.card,.lst,.mo,.gx button,.cq,.oc,.pci,.cbar{border-radius:var(--r-card)}
+.hero,.mcard,.lhero,.lj-hero,.rest,.lg-form.card{border-radius:var(--r-ban)}
+.mth,.pimg,.oth,.ki,.pst{border-radius:var(--r-ctl)}
+.pst button{border-radius:6px}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css">
 </head>
