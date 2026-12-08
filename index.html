@@ -303,9 +303,86 @@ dialog.acd{max-height:90dvh;overflow:auto}
 .xd summary{cursor:pointer;list-style:none}
 .xd summary::-webkit-details-marker{display:none}
 .modes.wrap{flex-wrap:wrap;overflow:visible}
-.pimg{flex:none;width:72px;height:72px;border-radius:14px;object-fit:cover;background:#eaf2fb;border:1px solid var(--line)}
+:root{--pg1:#eaf3fd;--pg2:#cde0f5}
+[data-theme=dark]{--pg1:#2c4d78;--pg2:#183353}
+.pimg{flex:none;width:72px;height:72px;border-radius:14px;object-fit:contain;padding:6px;box-sizing:border-box;background:radial-gradient(110% 85% at 50% 35%,var(--pg1),var(--pg2))}
+.pimg.foto{object-fit:cover;padding:0}
+.lj-hero{display:flex;align-items:center;gap:14px;background:var(--hero);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px}
+.lj-hero h3{margin:0 0 2px;color:#fff;font-size:20px}
+.lj-hero span{color:#d6e5f6;font-size:14px;line-height:1.35}
+.lj-back{flex:none;width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;font-size:22px;cursor:pointer}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pills button{min-height:40px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:700}
+.pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+@media(min-width:640px){.pg{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1000px){.pg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.pci{position:relative;aspect-ratio:1/1;display:grid;place-items:center;background:radial-gradient(110% 85% at 50% 35%,var(--pg1),var(--pg2))}
+.pci .pimg{width:92%;height:92%;padding:0;border-radius:0;background:none;filter:drop-shadow(0 10px 12px rgba(13,32,56,.16));transition:transform .25s}
+.pci .pimg.foto{width:100%;height:100%;filter:none}
+.pc:hover .pci .pimg{transform:scale(1.04)}
+.pc.off .pci .pimg{opacity:.4;filter:grayscale(1)}
+.pbd{position:absolute;top:10px;left:10px;font-size:12px;padding:3px 10px}
+.pcb{display:flex;flex-direction:column;gap:4px;padding:12px 14px 14px;flex:1}
+.pcc{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.pcn{font-weight:700;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcd{margin:0;font-size:13px;line-height:1.35;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcf{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.pcp{font-size:19px;font-weight:800}
+.pcs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu)}
+.pcs::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--okt)}
+.pcs.expiring::before{background:var(--warn)}.pcs.expired::before{background:var(--bad)}
+.pc .btn{width:100%;justify-content:center}
+.pst{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:999px;padding:3px}
+.pst b{min-width:28px;text-align:center}
+.pst button{width:38px;height:38px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font:inherit;font-weight:700;font-size:20px;line-height:1;cursor:pointer}
+.pst button.mn{background:var(--line);color:var(--tx)}
+.pst button:disabled{opacity:.4;cursor:default}
+.cbar{position:sticky;z-index:4;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 12px 10px 18px;border-radius:18px;background:var(--sb);color:#fff;box-shadow:0 10px 30px rgba(13,32,56,.35)}
+@media(min-width:640px){.cbar{bottom:16px}}
 .ord ul{margin:8px 0;padding-left:20px}
 .pr .sr b{min-width:22px;text-align:center}
+/* loja: aspeto de loja online de suplementos (o branco da foto desaparece no fundo do cartão) */
+.pimg.foto{object-fit:contain;padding:4px;mix-blend-mode:multiply}
+.lj-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px;background:linear-gradient(120deg,#0d2038 0%,#14385f 58%,#1f6fc2 100%);margin-bottom:12px}
+.lj-hero::after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,42,.6),transparent 68%);pointer-events:none}
+.lj-hero>*{position:relative;z-index:1}
+.lj-hero h3{font-size:clamp(22px,5.5vw,30px);font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;margin:0 0 6px}
+.usp{display:flex;gap:18px;overflow-x:auto;margin:0 0 14px;padding:2px;scrollbar-width:none}
+.usp::-webkit-scrollbar{display:none}
+.usp span{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mu)}
+.usp i{color:var(--ac);font-size:18px}
+.pills{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 0 14px;padding:2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;min-height:38px;padding:8px 18px;background:transparent;border:1.5px solid var(--line);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.pills button[aria-pressed=true]{background:var(--tx);border-color:var(--tx);color:var(--bg);font-weight:700}
+.pbar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px}
+.pbar strong{font-size:18px}.pbar span{font-size:13px;color:var(--mu)}
+.pg{gap:18px 10px}
+@media(min-width:640px){.pg{gap:26px 18px}}
+.pc{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+.pci{border-radius:14px;background:radial-gradient(90% 80% at 50% 36%,#f1f5f9 0%,#e2eaf3 70%,#d6e1ed 100%);transition:box-shadow .2s,transform .2s}
+.pc:hover .pci{box-shadow:0 12px 28px rgba(13,32,56,.18);transform:translateY(-2px)}
+.pci .pimg,.pci .pimg.foto{width:84%;height:84%;padding:0;mix-blend-mode:multiply;object-fit:contain}
+.pci .pimg.foto{filter:none}
+.pc:hover .pci .pimg{transform:scale(1.05)}
+.pc.off .pci{opacity:.55}
+.pbd{top:10px;left:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:6px}
+.pbd.expiring{background:#ff8a2a;color:#1b1208}.pbd.expired{background:#10243a;color:#fff}
+.pcb{padding:12px 2px 0;gap:3px}
+.pcc{font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--ac)}
+.pcn{font-size:15px;font-weight:700}
+.pcd{font-size:12.5px}
+.pcf{padding-top:10px}
+.pcp{font-size:18px;font-weight:800}
+.pcs{font-size:12px}
+.pc .btn{border-radius:10px;min-height:44px;padding:10px 12px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.pc .btn.ghost{opacity:.55;border-color:var(--line)}
+.pst{border:1.5px solid var(--tx);border-radius:10px;padding:2px;min-height:44px}
+.pst button{width:40px;height:38px;border-radius:8px;background:var(--tx);color:var(--bg)}
+.pst button.mn{background:transparent;color:var(--tx)}
+.cbar{border-radius:14px;background:#0d2038;padding:10px 10px 10px 18px}
 #nv{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);background:#0d2038;color:#fff;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35);white-space:nowrap}
 #nv .btn{min-height:40px;padding:8px 16px}
 #nv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);padding:8px 12px}
@@ -1522,17 +1599,17 @@ const LOJA_PRECOS = false; // o dono decide na demo. Quando passar a true, apare
 const LOJA_CATS = ['Suplementos', 'Material desportivo', 'Acessórios', 'Vestuário', 'Outros'];
 const LOJA_IMGS = [['proteina', 'Proteína (tubo)'], ['creatina', 'Creatina (pote)'], ['barras', 'Barras'], ['shaker', 'Shaker'], ['garrafa', 'Garrafa de água'], ['luvas', 'Luvas'], ['corda', 'Corda de saltar'], ['faixa', 'Faixa elástica'], ['toalha', 'Toalha'], ['saco', 'Saco de treino']];
 const LOJA_SVG = {
-  proteina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="58" y="72" width="84" height="94" rx="12" fill="#1f6fc2"/><rect x="54" y="54" width="92" height="24" rx="9" fill="#0d2038"/><rect x="70" y="96" width="60" height="46" rx="7" fill="#fff"/><rect x="78" y="105" width="44" height="7" rx="3.5" fill="#ff8a2a"/><rect x="78" y="119" width="30" height="5" rx="2.5" fill="#9bb0c6"/><rect x="78" y="129" width="38" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
-  creatina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="50" y="92" width="100" height="74" rx="14" fill="#ff8a2a"/><rect x="56" y="70" width="88" height="26" rx="9" fill="#0d2038"/><rect x="66" y="108" width="68" height="40" rx="7" fill="#fff"/><rect x="74" y="117" width="52" height="7" rx="3.5" fill="#1f6fc2"/><rect x="74" y="131" width="34" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
-  barras: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><g transform="rotate(-14 100 100)"><rect x="42" y="56" width="116" height="40" rx="10" fill="#ff8a2a"/><rect x="42" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="144" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="70" y="68" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="80" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="42" y="104" width="116" height="40" rx="10" fill="#1f6fc2"/><rect x="42" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="144" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="70" y="116" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="128" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/></g></svg>`,
-  shaker: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M68 82h64l-6 78q-1 8-9 8H83q-8 0-9-8z" fill="#eaf2fb" stroke="#1f6fc2" stroke-width="5" stroke-linejoin="round"/><path d="M70.6 116h58.8l-3.4 44q-1 6-7 6H81q-6 0-7-6z" fill="#1f6fc2" opacity=".85"/><rect x="62" y="62" width="76" height="22" rx="9" fill="#0d2038"/><rect x="86" y="48" width="28" height="16" rx="6" fill="#ff8a2a"/><path d="M92 128h16M92 140h10M92 152h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
-  garrafa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="72" y="62" width="56" height="106" rx="18" fill="#7db8f0"/><rect x="84" y="42" width="32" height="24" rx="7" fill="#0d2038"/><rect x="72" y="104" width="56" height="18" fill="#fff" opacity=".65"/><path d="M92 80q8 10 0 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><rect x="82" y="132" width="36" height="6" rx="3" fill="#1f6fc2"/></svg>`,
-  luvas: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><g fill="#1f6fc2"><rect x="62" y="52" width="16" height="52" rx="8"/><rect x="80" y="44" width="16" height="58" rx="8"/><rect x="98" y="46" width="16" height="56" rx="8"/><rect x="116" y="54" width="16" height="48" rx="8"/><rect x="58" y="92" width="78" height="62" rx="20"/><rect x="36" y="104" width="40" height="18" rx="9" transform="rotate(-32 56 113)"/></g><rect x="60" y="144" width="74" height="26" rx="9" fill="#0d2038"/><rect x="82" y="153" width="30" height="7" rx="3.5" fill="#ff8a2a"/></svg>`,
-  corda: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M62 84C34 196 166 196 138 84" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/><rect x="52" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="128" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="52" y="58" width="20" height="8" fill="#1f6fc2"/><rect x="128" y="58" width="20" height="8" fill="#1f6fc2"/></svg>`,
-  faixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><ellipse cx="100" cy="104" rx="60" ry="34" fill="none" stroke="#ff8a2a" stroke-width="16"/><ellipse cx="100" cy="104" rx="44" ry="22" fill="none" stroke="#1f6fc2" stroke-width="12" transform="rotate(-18 100 104)"/></svg>`,
-  toalha: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><rect x="46" y="76" width="108" height="26" rx="9" fill="#1f6fc2"/><rect x="50" y="104" width="100" height="26" rx="9" fill="#7db8f0"/><rect x="54" y="132" width="92" height="26" rx="9" fill="#ff8a2a"/><rect x="46" y="86" width="108" height="5" fill="#fff" opacity=".5"/><rect x="50" y="114" width="100" height="5" fill="#fff" opacity=".5"/><rect x="54" y="142" width="92" height="5" fill="#fff" opacity=".5"/></svg>`,
-  saco: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M72 98C72 58 128 58 128 98" fill="none" stroke="#0d2038" stroke-width="9" stroke-linecap="round"/><rect x="40" y="92" width="120" height="70" rx="24" fill="#1f6fc2"/><rect x="82" y="112" width="36" height="34" rx="10" fill="#0d2038"/><path d="M82 120h36" stroke="#ff8a2a" stroke-width="4"/><rect x="46" y="116" width="26" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`,
-  caixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#eaf2fb"/><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".08"/><path d="M54 80l46 22v60l-46-22z" fill="#1f6fc2"/><path d="M146 80l-46 22v60l46-22z" fill="#7db8f0"/><path d="M54 80l46-20 46 20-46 22z" fill="#9fd0fb"/><path d="M100 102v60" stroke="#fff" stroke-width="4"/></svg>`
+  proteina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><rect x="58" y="72" width="84" height="94" rx="12" fill="#1f6fc2"/><rect x="54" y="54" width="92" height="24" rx="9" fill="#0d2038"/><rect x="70" y="96" width="60" height="46" rx="7" fill="#fff"/><rect x="78" y="105" width="44" height="7" rx="3.5" fill="#ff8a2a"/><rect x="78" y="119" width="30" height="5" rx="2.5" fill="#9bb0c6"/><rect x="78" y="129" width="38" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
+  creatina: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><rect x="50" y="92" width="100" height="74" rx="14" fill="#ff8a2a"/><rect x="56" y="70" width="88" height="26" rx="9" fill="#0d2038"/><rect x="66" y="108" width="68" height="40" rx="7" fill="#fff"/><rect x="74" y="117" width="52" height="7" rx="3.5" fill="#1f6fc2"/><rect x="74" y="131" width="34" height="5" rx="2.5" fill="#9bb0c6"/></svg>`,
+  barras: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><g transform="rotate(-14 100 100)"><rect x="42" y="56" width="116" height="40" rx="10" fill="#ff8a2a"/><rect x="42" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="144" y="56" width="14" height="40" rx="6" fill="#c4610f"/><rect x="70" y="68" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="80" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="42" y="104" width="116" height="40" rx="10" fill="#1f6fc2"/><rect x="42" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="144" y="104" width="14" height="40" rx="6" fill="#0d2038"/><rect x="70" y="116" width="60" height="7" rx="3.5" fill="#fff"/><rect x="70" y="128" width="40" height="5" rx="2.5" fill="#fff" opacity=".7"/></g></svg>`,
+  shaker: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><path d="M68 82h64l-6 78q-1 8-9 8H83q-8 0-9-8z" fill="#eaf2fb" stroke="#1f6fc2" stroke-width="5" stroke-linejoin="round"/><path d="M70.6 116h58.8l-3.4 44q-1 6-7 6H81q-6 0-7-6z" fill="#1f6fc2" opacity=".85"/><rect x="62" y="62" width="76" height="22" rx="9" fill="#0d2038"/><rect x="86" y="48" width="28" height="16" rx="6" fill="#ff8a2a"/><path d="M92 128h16M92 140h10M92 152h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  garrafa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><rect x="72" y="62" width="56" height="106" rx="18" fill="#7db8f0"/><rect x="84" y="42" width="32" height="24" rx="7" fill="#0d2038"/><rect x="72" y="104" width="56" height="18" fill="#fff" opacity=".65"/><path d="M92 80q8 10 0 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/><rect x="82" y="132" width="36" height="6" rx="3" fill="#1f6fc2"/></svg>`,
+  luvas: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><g fill="#1f6fc2"><rect x="62" y="52" width="16" height="52" rx="8"/><rect x="80" y="44" width="16" height="58" rx="8"/><rect x="98" y="46" width="16" height="56" rx="8"/><rect x="116" y="54" width="16" height="48" rx="8"/><rect x="58" y="92" width="78" height="62" rx="20"/><rect x="36" y="104" width="40" height="18" rx="9" transform="rotate(-32 56 113)"/></g><rect x="60" y="144" width="74" height="26" rx="9" fill="#0d2038"/><rect x="82" y="153" width="30" height="7" rx="3.5" fill="#ff8a2a"/></svg>`,
+  corda: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><path d="M62 84C34 196 166 196 138 84" fill="none" stroke="#ff8a2a" stroke-width="6" stroke-linecap="round"/><rect x="52" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="128" y="40" width="20" height="46" rx="10" fill="#0d2038"/><rect x="52" y="58" width="20" height="8" fill="#1f6fc2"/><rect x="128" y="58" width="20" height="8" fill="#1f6fc2"/></svg>`,
+  faixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><ellipse cx="100" cy="104" rx="60" ry="34" fill="none" stroke="#ff8a2a" stroke-width="16"/><ellipse cx="100" cy="104" rx="44" ry="22" fill="none" stroke="#1f6fc2" stroke-width="12" transform="rotate(-18 100 104)"/></svg>`,
+  toalha: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><rect x="46" y="76" width="108" height="26" rx="9" fill="#1f6fc2"/><rect x="50" y="104" width="100" height="26" rx="9" fill="#7db8f0"/><rect x="54" y="132" width="92" height="26" rx="9" fill="#ff8a2a"/><rect x="46" y="86" width="108" height="5" fill="#fff" opacity=".5"/><rect x="50" y="114" width="100" height="5" fill="#fff" opacity=".5"/><rect x="54" y="142" width="92" height="5" fill="#fff" opacity=".5"/></svg>`,
+  saco: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><path d="M72 98C72 58 128 58 128 98" fill="none" stroke="#0d2038" stroke-width="9" stroke-linecap="round"/><rect x="40" y="92" width="120" height="70" rx="24" fill="#1f6fc2"/><rect x="82" y="112" width="36" height="34" rx="10" fill="#0d2038"/><path d="M82 120h36" stroke="#ff8a2a" stroke-width="4"/><rect x="46" y="116" width="26" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`,
+  caixa: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ellipse cx="100" cy="170" rx="54" ry="7" fill="#0d2038" opacity=".16"/><path d="M54 80l46 22v60l-46-22z" fill="#1f6fc2"/><path d="M146 80l-46 22v60l46-22z" fill="#7db8f0"/><path d="M54 80l46-20 46 20-46 22z" fill="#9fd0fb"/><path d="M100 102v60" stroke="#fff" stroke-width="4"/></svg>`
 };
 // produtos de exemplo (ilustrações próprias, sem marcas); o dono edita ou apaga
 // image_url guarda ou o link de uma foto real (https://...) ou "ilu:<chave>" para uma das ilustrações da app
@@ -1550,7 +1627,7 @@ const LOJA_SEED = [
 const LOJA_ST = { pending: ['Pendente', 'expiring'], ready: ['Pronta', 'active'], delivered: ['Entregue', ''], cancelled: ['Cancelada', 'expired'] };
 const svgUri = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
 const lojaFoto = p => { const u = p?.image_url || ''; return /^https:\/\//.test(u) ? u : svgUri(LOJA_SVG[u.replace(/^ilu:/, '')] || LOJA_SVG.caixa); };
-const lojaThumb = p => `<img class="pimg" src="${esc(lojaFoto(p))}" alt="" loading="lazy">`;
+const lojaThumb = p => `<img class="pimg${/^https:\/\//.test(p?.image_url || '') ? ' foto' : ''}" src="${esc(lojaFoto(p))}" alt="" loading="lazy">`;
 const lojaPreco = p => LOJA_PRECOS && p.price != null ? `<span class="mu"> · ${kz(p.price)}</span>` : '';
 const lojaEst = p => p.stock < 1 ? ['Esgotado', 'expired'] : p.stock <= 3 ? ['Últimas unidades', 'expiring'] : ['Disponível', 'active'];
 const lojaData = d => new Date(d).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1558,35 +1635,40 @@ const lojaTag = s => `<span class="tag ${LOJA_ST[s][1]}"${LOJA_ST[s][1] ? '' : '
 const lojaErr = e => e?.message || 'Erro';
 const lojaNArt = n => `${n} artigo${n === 1 ? '' : 's'}`;
 
-// catálogo por categorias + carrinho: usado pelo membro (encomenda) e pelo dono (venda no balcão)
+// catálogo estilo loja online (grelha de cartões + filtros por categoria + carrinho): membro (encomenda) e dono (balcão)
 function lojaPicker(el, prods, st, o) {
   const disp = prods.filter(p => p.active), ord = c => { const i = LOJA_CATS.indexOf(c); return i < 0 ? 99 : i; }, max = o.max || 99;
   const cats = [...new Set(disp.map(p => p.category))].sort((a, b) => ord(a) - ord(b) || a.localeCompare(b));
-  if (st.cat && !cats.includes(st.cat)) st.cat = null;
+  if (st.cat && !cats.includes(st.cat)) st.cat = null; // null = todos os produtos
   const q = id => st.cart[id] || 0, lim = p => Math.min(p.stock, max);
   const linhas = Object.entries(st.cart).map(([id, v]) => [disp.find(p => p.id === id), v]).filter(([p, v]) => p && v > 0);
   const n = linhas.reduce((s, [, v]) => s + v, 0);
-  const again = top => { lojaPicker(el, prods, st, o); if (top) window.scrollTo(0, 0); };
-  const cab = st.cat ? `<div class="row xh"><button type="button" class="btn ghost" data-lb="1"><i class="ti ti-arrow-left" aria-hidden="true"></i> Categorias</button><div style="flex:1;min-width:0"><h3 style="margin:0">${esc(st.cat)}</h3></div></div>` : '';
-  const lista = () => `<div class="list">${disp.filter(p => p.category === st.cat).map(p => {
-    const [t, c] = lojaEst(p), k = q(p.id);
-    return `<div class="card row pr" style="gap:12px;align-items:center">${lojaThumb(p)}<div style="flex:1;min-width:0"><strong>${esc(p.name)}</strong>${p.description ? `<br><span class="mu">${esc(p.description)}</span>` : ''}<br><span class="tag ${c}">${t}</span>${lojaPreco(p)}</div>${
-      p.stock < 1 ? '' : k ? `<div class="sr"><button type="button" class="btn ghost" data-lm="${p.id}" aria-label="Menos ${esc(p.name)}">−</button><b>${k}</b><button type="button" class="btn ghost" data-lp="${p.id}" aria-label="Mais ${esc(p.name)}"${k >= lim(p) ? ' disabled' : ''}>+</button></div>`
-        : `<button type="button" class="btn" data-lp="${p.id}" aria-label="Adicionar ${esc(p.name)}">+</button>`}</div>`; }).join('')}</div>`;
-  const grelha = () => cats.length ? `<div class="gx">${cats.map(c => { const k = disp.filter(p => p.category === c).length;
-    return `<button type="button" data-lc="${esc(c)}" aria-label="${esc(c)}, ${k} produto${k === 1 ? '' : 's'}"><b>${esc(c)}</b><span class="n"><span>${k} produto${k === 1 ? '' : 's'}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></span></button>`; }).join('')}</div>` : '<p class="mu">Ainda não há produtos disponíveis.</p>';
-  const resumo = n ? `<div class="card"><h3>${o.titulo} <span class="mu">${lojaNArt(n)}</span></h3>${linhas.map(([p, v]) => `<div class="rg"><span>${esc(p.name)} × ${v}</span><button type="button" class="btn ghost" data-lx="${p.id}" aria-label="Remover ${esc(p.name)}">×</button></div>`).join('')}${o.extra(st)}<p class="err" id="lje"></p><button type="button" class="btn" id="ljs">${o.botao}</button></div>` : '';
-  el.innerHTML = `${o.topo || ''}${st.msg ? `<p class="ok" role="status">${esc(st.msg)}</p>` : ''}${cab}${st.cat ? lista() : grelha()}${resumo}${o.fim || ''}`;
-  el.oninput = el.onchange = ev => o.entrada && o.entrada(ev.target, () => again());
+  const again = () => lojaPicker(el, prods, st, o);
+  const vis = (st.cat ? disp.filter(p => p.category === st.cat) : disp).slice().sort((a, b) => ord(a.category) - ord(b.category) || a.name.localeCompare(b.name));
+  const pills = cats.length > 1 ? `<nav class="pills" aria-label="Categorias">${['', ...cats].map(c => `<button type="button" data-lc="${esc(c)}" aria-pressed="${(st.cat || '') === c}">${c ? esc(c) : 'Todos'}</button>`).join('')}</nav>` : '';
+  const cartao = p => {
+    const [t, c] = lojaEst(p), k = q(p.id), off = p.stock < 1;
+    const acao = off ? '<button type="button" class="btn ghost" disabled>Esgotado</button>'
+      : k ? `<div class="pst"><button type="button" class="mn" data-lm="${p.id}" aria-label="Menos ${esc(p.name)}">−</button><b aria-live="polite">${k}</b><button type="button" data-lp="${p.id}" aria-label="Mais ${esc(p.name)}"${k >= lim(p) ? ' disabled' : ''}>+</button></div>`
+      : `<button type="button" class="btn" data-lp="${p.id}" aria-label="Adicionar ${esc(p.name)}"><i class="ti ti-plus" aria-hidden="true"></i> Adicionar</button>`;
+    return `<article class="pc${off ? ' off' : ''}"><div class="pci">${lojaThumb(p)}${off || p.stock <= 3 ? `<span class="tag pbd ${c}">${t}</span>` : ''}</div>
+      <div class="pcb"><span class="pcc">${esc(p.category)}</span><div class="pcn">${esc(p.name)}</div>${p.description ? `<p class="pcd">${esc(p.description)}</p>` : ''}
+        <div class="pcf">${LOJA_PRECOS && p.price != null ? `<span class="pcp">${kz(p.price)}</span>` : ''}<span class="pcs ${c}">${t}</span>${acao}</div></div></article>`;
+  };
+  const grelha = vis.length ? `<div class="pbar"><strong>${esc(st.cat || 'Todos os produtos')}</strong><span>${vis.length} produto${vis.length === 1 ? '' : 's'}</span></div><div class="pg">${vis.map(cartao).join('')}</div>` : '<p class="mu">Ainda não há produtos disponíveis.</p>';
+  const barra = n ? `<div class="cbar"><span><b>${lojaNArt(n)}</b> no pedido</span><button type="button" class="btn" data-lr="1">Ver pedido</button></div>` : '';
+  const resumo = n ? `<div class="card" id="ljr"><h3>${o.titulo} <span class="mu">${lojaNArt(n)}</span></h3>${linhas.map(([p, v]) => `<div class="rg"><span>${esc(p.name)} × ${v}</span><button type="button" class="btn ghost" data-lx="${p.id}" aria-label="Remover ${esc(p.name)}">×</button></div>`).join('')}${o.extra(st)}<p class="err" id="lje"></p><button type="button" class="btn" id="ljs">${o.botao}</button></div>` : '';
+  el.innerHTML = `${o.topo || ''}${st.msg ? `<p class="ok" role="status">${esc(st.msg)}</p>` : ''}${pills}${grelha}${barra}${resumo}${o.fim || ''}`;
+  el.oninput = el.onchange = ev => o.entrada && o.entrada(ev.target, again);
   el.onclick = async ev => {
     const t = ev.target.closest('button'); if (!t) return; const D = t.dataset;
     if (o.clique && o.clique(t)) return;
     st.msg = '';
-    if (D.lc != null) { st.cat = D.lc; return again(true); }
-    if (D.lb) { st.cat = null; return again(true); }
+    if (D.lc != null) { st.cat = D.lc || null; return again(); }
     if (D.lp) { const p = disp.find(x => x.id === D.lp); st.cart[D.lp] = Math.min(q(D.lp) + 1, lim(p)); return again(); }
     if (D.lm) { st.cart[D.lm] = q(D.lm) - 1; if (st.cart[D.lm] < 1) delete st.cart[D.lm]; return again(); }
     if (D.lx) { delete st.cart[D.lx]; return again(); }
+    if (D.lr) { $id('ljr')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (t.id === 'ljs') {
       t.disabled = true;
       const e = await o.enviar(linhas.map(([p, v]) => ({ product_id: p.id, qty: v })));
@@ -1603,7 +1685,8 @@ async function lojaM(el) {
     db.from('products').select('*').eq('active', true).order('name'),
     mid ? db.from('orders').select('id, status, note, created_at, order_items(name, qty)').eq('member_id', mid).order('created_at', { ascending: false }).limit(30) : Promise.resolve({ data: [], error: null })]);
   const e = p.error || o.error, abertas = e ? 0 : o.data.filter(x => ['pending', 'ready'].includes(x.status)).length;
-  const topo = `<div class="row xh"><button type="button" class="btn ghost" data-lv="1"><i class="ti ti-arrow-left" aria-hidden="true"></i> Ginásio</button><div style="flex:1;min-width:0"><h3 style="margin:0">Loja</h3><span class="mu">Encomenda aqui e levanta no ginásio</span></div></div>
+  const topo = `<div class="lj-hero"><button type="button" class="lj-back" data-lv="1" aria-label="Voltar ao Ginásio"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><div><h3>Loja do ginásio</h3><span>Suplementos e material desportivo. Encomenda aqui e levanta no ginásio.</span></div></div>
+    <div class="usp"><span><i class="ti ti-shopping-bag" aria-hidden="true"></i>Encomenda no app</span><span><i class="ti ti-map-pin" aria-hidden="true"></i>Levanta no ginásio</span><span><i class="ti ti-box" aria-hidden="true"></i>Stock atualizado</span></div>
     <nav class="modes" aria-label="Loja"><button type="button" data-la="prod" aria-pressed="${LM.aba === 'prod'}">Produtos</button><button type="button" data-la="enc" aria-pressed="${LM.aba === 'enc'}">As minhas encomendas${abertas ? ` (${abertas})` : ''}</button></nav>`;
   const clique = t => {
     if (t.dataset.lv) { S.lojaM = false; ginasioM(el); window.scrollTo(0, 0); return true; }
