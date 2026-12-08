@@ -344,6 +344,7 @@ dialog.acd{max-height:90dvh;overflow:auto}
 .ord ul{margin:8px 0;padding-left:20px}
 .pr .sr b{min-width:22px;text-align:center}
 /* loja: aspeto de loja online de suplementos (o branco da foto desaparece no fundo do cartão) */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-left:5px;vertical-align:middle}
 .oc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:14px}
 .oc.rdy{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .oh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.oh b{display:block;font-size:15px}
@@ -576,6 +577,7 @@ function shell() {
     S.eg = null; S.lojaM = false; LJ.edit = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.mode = b.dataset.m; try { localStorage.setItem('mode', S.mode); } catch {} shell(); });
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.eg = null; S.lojaM = false; LJ.edit = null; S.ficha = null; S.recibo = null; S.novo = false; B = null; S.sec[S.mode] = b.dataset.s; shell(); });
   VIEWS[S.mode][cur]($id('view'));
+  lojaPonto();
 }
 
 const fail = e => `<p class="err">Não foi possível carregar: ${esc(e.message)}</p>`;
@@ -1692,7 +1694,18 @@ function lojaPicker(el, prods, st, o) {
 
 // ---------- membro: ver produtos, encomendar, acompanhar e cancelar encomendas pendentes ----------
 const LM = { cat: null, cart: {}, note: '', aba: 'prod', msg: '' };
+async function lojaPonto() {
+  if (S.mode !== 'membro') return;
+  try {
+    const me = await db.from('member_status').select('member_id').eq('profile_id', S.uid).maybeSingle(), mid = me.data?.member_id, b = document.querySelector('#nav [data-s="loja"]');
+    if (!mid || !b) return;
+    const r = await db.from('orders').select('id', { count: 'exact', head: true }).eq('member_id', mid).eq('status', 'ready');
+    b.querySelectorAll('.dot').forEach(d => d.remove());
+    if (!r.error && r.count > 0) { const d = document.createElement('i'); d.className = 'dot'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Encomenda pronta para levantar'); b.querySelector('span').appendChild(d); }
+  } catch {}
+}
 async function lojaM(el) {
+  lojaPonto();
   const me = await db.from('member_status').select('member_id').eq('profile_id', S.uid).maybeSingle(), mid = me.data?.member_id;
   const [p, o] = await Promise.all([
     db.from('products').select('*').eq('active', true).order('name'),
