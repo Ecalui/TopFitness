@@ -453,6 +453,7 @@ h3{font-size:22px;font-weight:600}
 .delta{font-size:clamp(36px,10vw,52px)}
 .stats strong{font-size:26px;font-weight:700}
 .pcp{font-size:22px;font-weight:700}
+.card.flat{background:transparent;box-shadow:inset 0 -1px 0 var(--line);border-radius:0;padding:18px 2px;margin-bottom:0}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css">
 </head>
@@ -1434,7 +1435,7 @@ async function membro(el) {
 
   const msg = nSem >= meta ? 'Meta da semana cumprida. Bom trabalho!' : nSem === 0 ? 'Ainda não treinaste esta semana. Começa hoje.'
     : `Falta${meta - nSem === 1 ? '' : 'm'} ${meta - nSem} treino${meta - nSem === 1 ? '' : 's'} para a meta da semana.`;
-  const sem = `<div class="card"><div class="row"><h3 style="margin:0">Esta semana</h3><strong>${nSem} de ${meta}</strong></div>
+  const sem = `<div class="card flat"><div class="row"><h3 style="margin:0">Esta semana</h3><strong>${nSem} de ${meta}</strong></div>
     <div class="week" role="img" aria-label="${nSem} dias com treino esta semana">${semana.map((x, k) => `<div class="wd${x.on ? ' on' : ''}${x.td ? ' td' : ''}">${DOW[k]}<b>${x.on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</b></div>`).join('')}</div>
     <div class="bar"><i style="width:${Math.min(100, nSem / meta * 100)}%"></i></div>
     <p class="mu" style="margin:10px 0 0">${msg}</p>
@@ -1445,11 +1446,11 @@ async function membro(el) {
   let ev;
   if (pontos.length >= 2) {
     const a = pontos[0], b = pontos[pontos.length - 1];
-    ev = `<div class="card${oculta() ? ' oculto' : ''}"><span class="mu">A tua evolução</span><div class="delta">${sinal(b.w - a.w)} kg</div><span class="mu pv">desde ${dm(a.d)} · agora ${f1(b.w)} kg</span><br><button class="btn ghost" id="va" style="margin-top:12px">Ver progresso</button></div>`;
+    ev = `<div class="card flat${oculta() ? ' oculto' : ''}"><span class="mu">A tua evolução</span><div class="delta">${sinal(b.w - a.w)} kg</div><span class="mu pv">desde ${dm(a.d)} · agora ${f1(b.w)} kg</span><br><button class="btn ghost" id="va" style="margin-top:12px">Ver progresso</button></div>`;
   } else if (pontos.length === 1) {
-    ev = `<div class="card${oculta() ? ' oculto' : ''}"><span class="mu">A tua evolução</span><div class="delta">${f1(pontos[0].w)} kg</div><span class="mu">Ponto de partida registado. Continua a registar para veres a tua evolução.</span></div>`;
+    ev = `<div class="card flat${oculta() ? ' oculto' : ''}"><span class="mu">A tua evolução</span><div class="delta">${f1(pontos[0].w)} kg</div><span class="mu">Ponto de partida registado. Continua a registar para veres a tua evolução.</span></div>`;
   } else {
-    ev = `<div class="card"><span class="mu">A tua evolução</span><div style="font-size:18px;font-weight:700;margin:4px 0">Ainda sem pesagens</div><span class="mu">Regista o teu peso no separador Progresso, ou pede ao teu PT para te avaliar.</span></div>`;
+    ev = `<div class="card flat"><span class="mu">A tua evolução</span><div style="font-size:18px;font-weight:700;margin:4px 0">Ainda sem pesagens</div><span class="mu">Regista o teu peso no separador Progresso, ou pede ao teu PT para te avaliar.</span></div>`;
   }
   const avs = [];
   if (m.status === 'suspended') avs.push(['alert-triangle', 'A tua inscrição está suspensa. Fala com a receção.', 'pagamentos']);
@@ -1459,10 +1460,10 @@ async function membro(el) {
   if (hoje && D.ultimo && n(D.ultimo) >= 6) avs.push(['barbell', `Já não treinas há ${n(D.ultimo)} dias. O próximo é o Treino ${esc(hoje.label)}.`, 'treino']);
   const avisos = avs.length ? `<div class="card"><h3 style="margin:0 0 2px">Avisos</h3>${avs.slice(0, 3).map(([ic, t, go]) => `<button class="aviso" type="button" data-go="${go}"><i class="ti ti-${ic}" aria-hidden="true"></i><span>${t}</span><i class="ti ti-chevron-right mu" aria-hidden="true"></i></button>`).join('')}</div>` : '';
   const reg = (D.corpo || []).find(x => x.logged_on === D.hd);
-  const pesar = D.corpo === null ? '' : `<button class="card row open" id="pz" type="button" style="width:100%;text-align:left;border:0;font:inherit;color:inherit"><div class="who"><span class="ki t" style="margin:0;flex:none"><i class="ti ti-scale" aria-hidden="true"></i></span><div><strong>${reg ? 'Registo de hoje feito' : 'Já te pesaste hoje?'}</strong><br><span class="mu">${reg ? 'Podes juntar outro quando quiseres.' : 'Regista o teu peso e como te sentes em 5 segundos.'}</span></div></div><i class="ti ti-chevron-right mu" aria-hidden="true"></i></button>`;
+  const pesar = D.corpo === null ? '' : `<button class="card flat row open" id="pz" type="button" style="width:100%;text-align:left;border:0;font:inherit;color:inherit"><div class="who"><span class="ki t" style="margin:0;flex:none"><i class="ti ti-scale" aria-hidden="true"></i></span><div><strong>${reg ? 'Registo de hoje feito' : 'Já te pesaste hoje?'}</strong><br><span class="mu">${reg ? 'Podes juntar outro quando quiseres.' : 'Regista o teu peso e como te sentes em 5 segundos.'}</span></div></div><i class="ti ti-chevron-right mu" aria-hidden="true"></i></button>`;
 
   const renova = ['expired', 'expiring', 'none'].includes(m.status), left = ciclo ? Math.max(0, ciclo.left) : 0;
-  const mens = `<div class="card"><div class="row"><span class="mu">Mensalidade</span><span class="tag ${m.status}">${STATE[m.status]}</span></div>
+  const mens = `<div class="card flat"><div class="row"><span class="mu">Mensalidade</span><span class="tag ${m.status}">${STATE[m.status]}</span></div>
     <div style="font-size:20px;font-weight:700;margin:4px 0 10px">${esc(m.plan_name || 'Sem plano')}</div>
     ${D.preco != null ? `<p class="mu" style="margin:-4px 0 10px">${m.status === 'active' ? 'Valor da mensalidade' : 'Valor a pagar'}: <strong>${kz(D.preco)}</strong></p>` : ''}
     ${ciclo ? `<div class="bar"><i style="width:${Math.min(100, left / (ciclo.total || 1) * 100)}%"></i></div>
@@ -1474,7 +1475,7 @@ async function membro(el) {
     <span class="hl" style="margin-top:8px">N.º da porta</span><div class="cd">${esc(m.code)}</div></div></div>`;
 
   const soAluno = !S.roles.some(r => ['owner', 'admin', 'receptionist', 'pt'].includes(r));
-  const conta = !soAluno ? '' : `<div class="card"><span class="mu">A minha conta</span><p style="margin:6px 0 10px">Muda o código de entrada para um que só tu saibas.</p>
+  const conta = !soAluno ? '' : `<div class="card flat"><span class="mu">A minha conta</span><p style="margin:6px 0 10px">Muda o código de entrada para um que só tu saibas.</p>
     <form id="cf2" hidden><label>Novo código (6 dígitos)<input name="n1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
       <label>Repete o código<input name="n2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
       <button class="btn">Guardar código</button></form><p class="err" id="ce2" role="alert"></p><button class="btn ghost" id="mc" type="button">Mudar código de entrada</button></div>`;
