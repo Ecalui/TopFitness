@@ -1,6 +1,6 @@
 // Service worker do GymApp: abre a app depressa mesmo com rede fraca, sem nunca guardar dados do Supabase.
 // Para forçar atualização em todos os telemóveis, muda o número da versão.
-const V = 'gym-v24';
+const V = 'gym-v25';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const LIMITE = 8000; // ms a esperar pela rede quando não há cópia guardada
 
@@ -24,10 +24,10 @@ self.addEventListener('fetch', e => {
   // Se a página mudou, guarda-a e avisa a app, que mostra "Nova versão disponível · Atualizar".
   if (r.mode === 'navigate') {
     e.respondWith((async () => {
-      const c = await caches.open(V), hit = await c.match(r);
+      const c = await caches.open(V), hit = await c.match(r), ref = hit ? hit.clone() : null; // ref: cópia para comparar; o 'hit' é consumido ao responder à página
       const rede = fetch(r, { cache: 'no-cache' }).then(async res => {
         if (res.ok) {
-          const mudou = hit ? !(await igual(hit, res)) : false;
+          const mudou = ref ? !(await igual(ref, res)) : false;
           await c.put(r, res.clone());
           if (mudou) await avisa();
         }
