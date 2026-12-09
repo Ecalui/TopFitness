@@ -454,6 +454,20 @@ h3{font-size:22px;font-weight:600}
 .stats strong{font-size:26px;font-weight:700}
 .pcp{font-size:22px;font-weight:700}
 .card.flat{background:transparent;box-shadow:inset 0 -1px 0 var(--line);border-radius:0;padding:18px 2px;margin-bottom:0}
+@media(min-width:0px){.list:has(>.card.flat){gap:0 28px}}
+/* passo 5: laranja só na ação principal (.btn), no item ativo da navegação e no que pede atenção; resto neutro */
+.ok{color:var(--okt)}
+.bar i,.trk li.on::before,.trk li.on::after{background:var(--tx)}
+.wd.on b{background:var(--tx);border-color:var(--tx);color:var(--card)}
+.wd.td b{border-color:var(--tx)}
+.ex.done .tick{background:var(--okt);border-color:var(--okt);color:#fff}
+.modes button[aria-pressed=true],.vw button[aria-pressed=true],.wk button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:700}
+.mood button[aria-checked=true]{border-color:var(--tx);background:var(--line)}
+.cq.on{border-color:var(--tx)}.cq.on .ci{background:var(--tx);color:var(--bg)}
+.hd.hoje,.cl.hj b{color:var(--tx)}
+.aviso i:first-child{color:var(--wt)}
+.gx .n i,.usp i{color:var(--mu)}.gx button:hover{border-color:var(--tx)}
+.pcc{color:var(--mu)}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css">
 </head>
@@ -1263,12 +1277,12 @@ async function ginasioM(el) {
   const tel = wa(i.telefone) ? 'tel:+' + wa(i.telefone) : '', w = waLink(i.whatsapp, `Olá! Sou ${S.name} e gostava de falar com o ${S.gym}.`);
   const hor = linhasHorario(i.horario), iw = inst && inst.telefone ? waLink(inst.telefone, `Olá ${inst.nome}, sou ${S.name}.`) : '';
   const bt = (href, ic, t, ghost) => `<a class="btn${ghost ? ' ghost' : ''}" href="${esc(href)}" target="_blank" rel="noopener"><i class="ti ti-${ic}" aria-hidden="true"></i>${t}</a>`;
-  const contactos = i.morada || tel || w ? `<div class="card"><h3 style="margin:0 0 6px">${esc(S.gym)}</h3>${i.morada ? `<p style="margin:0 0 12px">${esc(i.morada)}</p>` : ''}
+  const contactos = i.morada || tel || w ? `<div class="card flat"><h3 style="margin:0 0 6px">${esc(S.gym)}</h3>${i.morada ? `<p style="margin:0 0 12px">${esc(i.morada)}</p>` : ''}
     <div class="acts">${mapa ? bt(mapa, 'map-pin', 'Abrir no mapa', true) : ''}${tel ? bt(tel, 'phone', 'Ligar', true) : ''}${w ? bt(w, 'brand-whatsapp', 'WhatsApp') : ''}</div></div>` : '';
   const horario = semanaOk(i.semana) ? horarioCard(i.semana, i.horario_nota) : hor.length ? `<div class="card"><h3 style="margin:0 0 6px">Horário</h3>${hor.map(([a, b]) => `<div class="rg"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('')}</div>` : '';
   const instr = inst === undefined ? '' : inst && inst.nome
-    ? `<div class="card"><span class="mu">O teu instrutor</span><div class="big">${esc(inst.nome)}</div>${iw ? `<div class="acts" style="margin-top:10px">${bt(iw, 'brand-whatsapp', 'Falar com o instrutor')}</div>` : ''}</div>`
-    : '<div class="card"><span class="mu">O teu instrutor</span><p style="margin:6px 0 0">Ainda não tens instrutor atribuído. Pergunta na receção.</p></div>';
+    ? `<div class="card flat"><span class="mu">O teu instrutor</span><div class="big">${esc(inst.nome)}</div>${iw ? `<div class="acts" style="margin-top:10px">${bt(iw, 'brand-whatsapp', 'Falar com o instrutor')}</div>` : ''}</div>`
+    : '<div class="card flat"><span class="mu">O teu instrutor</span><p style="margin:6px 0 0">Ainda não tens instrutor atribuído. Pergunta na receção.</p></div>';
   const lojaCard = '';
   const corpo = lojaCard + contactos + horario + instr;
   el.innerHTML = `<h2>O meu ginásio</h2>${i.exemplo ? '<p class="mu">Dados de exemplo: o ginásio ainda não preencheu os seus dados reais.</p>' : ''}` +
@@ -1563,8 +1577,8 @@ async function treinoM(el) {
   el.innerHTML = `<h2>O meu treino</h2><p class="mu">${esc(D.plan.name)}</p>
     <nav class="modes">${D.days.map(x => `<button data-d="${x.id}" aria-pressed="${x.id === S.dia}">Treino ${esc(x.label)}${x.weekday != null ? ' · ' + WD[x.weekday] : ''}</button>`).join('')}</nav>
     ${D.days.some(x => x.weekday != null) ? `<div class="card cal" aria-label="Calendário semanal">${WD.map((n, k) => { const ds = D.days.filter(x => x.weekday === k); return `<button type="button" class="cl${k === (ud(D.hd).getUTCDay() + 6) % 7 ? ' hj' : ''}"${ds.length ? ` data-c="${ds[0].id}"` : ' disabled'}><b>${n}</b><span>${ds.length ? ds.map(x => esc('Treino ' + x.label + ' · ' + (gruposDe(x) || '—'))).join(' + ') : 'Descanso'}</span></button>`; }).join('')}</div>` : ''}
-    <div class="card"><div class="row"><strong id="pg"></strong><span class="mu">${esc(gruposDe(d))}</span></div><div class="bar" style="margin-top:10px"><i id="pb"></i></div></div>
-    <div class="list">${d.workout_items.map((i, k) => `<div class="card ex" data-k="${k}" role="checkbox" aria-checked="false" tabindex="0">
+    <div class="card flat"><div class="row"><strong id="pg"></strong><span class="mu">${esc(gruposDe(d))}</span></div><div class="bar" style="margin-top:10px"><i id="pb"></i></div></div>
+    <div class="list">${d.workout_items.map((i, k) => `<div class="card flat ex" data-k="${k}" role="checkbox" aria-checked="false" tabindex="0">
       <span class="tick"><i class="ti ti-check" aria-hidden="true"></i></span>
       ${mediaThumb(i.exercises)}
       <div style="flex:1;min-width:0"><strong>${esc(i.exercises?.name)}</strong><br><span class="mu">${esc(i.exercises?.muscle_group)}${i.exercises?.equipment ? ' · ' + esc(i.exercises.equipment) : ''}</span>
@@ -1614,15 +1628,15 @@ async function pagM(el) {
   const info = S.info || {}, pg = info.pagamento || {};
   const wz = waLink(info.whatsapp, `Olá! Segue o comprovativo do pagamento da mensalidade. Nome: ${m.full_name || S.name}. N.º de membro: ${m.code}.`);
   const como = pg.iban || pg.instrucoes
-    ? `<div class="card"><span class="mu">Como pagar${info.exemplo ? ' · dados de exemplo' : ''}</span>
+    ? `<div class="card flat"><span class="mu">Como pagar${info.exemplo ? ' · dados de exemplo' : ''}</span>
       ${pg.instrucoes ? `<p style="margin:6px 0 10px">${esc(pg.instrucoes)}</p>` : ''}
       ${pg.iban ? `<div class="rg"><span class="mu">${esc(pg.banco || 'IBAN')}${pg.titular ? ' · ' + esc(pg.titular) : ''}</span></div><div class="rg"><strong style="overflow-wrap:anywhere">${esc(pg.iban)}</strong><button class="btn ghost" id="cp" type="button">Copiar</button></div>` : ''}
       ${wz ? `<a class="btn" style="margin-top:10px" href="${esc(wz)}" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Enviar comprovativo</a>` : ''}</div>`
-    : '<div class="card"><span class="mu">Como pagar</span><p style="margin:6px 0 0">Paga na receção, por transferência bancária ou por Multicaixa Express. A receção regista o pagamento e a tua mensalidade é atualizada.</p></div>';
-  el.innerHTML = `<h2>Pagamentos</h2><div class="card"><span class="mu">Mensalidade · ${m.status === 'expired' ? 'venceu' : 'vence'} em ${dm(m.end_date)}</span>
+    : '<div class="card flat"><span class="mu">Como pagar</span><p style="margin:6px 0 0">Paga na receção, por transferência bancária ou por Multicaixa Express. A receção regista o pagamento e a tua mensalidade é atualizada.</p></div>';
+  el.innerHTML = `<h2>Pagamentos</h2><div class="card flat"><span class="mu">Mensalidade · ${m.status === 'expired' ? 'venceu' : 'vence'} em ${dm(m.end_date)}</span>
       <div class="big">${m.plan_name ? esc(m.plan_name) : 'Sem plano'}</div>${preco != null ? `<div class="mu">${m.status === 'active' ? 'Valor da mensalidade' : 'Valor a pagar'}: <strong>${kz(preco)}</strong></div>` : ''}</div>
     ${como}
-    <h3>Histórico</h3><div class="list">${ps.length ? ps.map(p => `<div class="card row"><div><strong>${rno(p)}</strong><br><span class="mu">${esc(p.plans?.name || '')} · ${METODO[p.method]} · ${dh(p.paid_at)}</span></div>
+    <h3>Histórico</h3><div class="list">${ps.length ? ps.map(p => `<div class="card flat row"><div><strong>${rno(p)}</strong><br><span class="mu">${esc(p.plans?.name || '')} · ${METODO[p.method]} · ${dh(p.paid_at)}</span></div>
       <strong>${kz(p.amount)}</strong></div>`).join('') : vazio('receipt', 'Ainda sem pagamentos', 'Quando a receção registar o teu primeiro pagamento, o recibo aparece aqui.')}</div>`;
   if ($id('cp')) $id('cp').onclick = async () => { try { await navigator.clipboard.writeText(pg.iban); $id('cp').textContent = 'Copiado'; } catch { $id('cp').textContent = 'Seleciona e copia'; } };
 }
